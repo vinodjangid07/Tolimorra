@@ -1,0 +1,501 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import {
+  deleteSession,
+  getAllSessions,
+  getPreferences,
+  savePreferences,
+  updateSession,
+} from "@/lib/db";
+import { fetchMyCircles } from "@/lib/circles";
+import { pushDayStartPreference } from "@/lib/sync";
+import { useStudyTimer } from "@/hooks/useStudyTimer";
+import { usePresenceDetector } from "@/hooks/usePresenceDetector";
+import { useCloudSync } from "@/hooks/useCloudSync";
+import { useCirclePresence } from "@/hooks/useCirclePresence";
+import { TimerHeader } from "@/components/timer/TimerHeader";
+import { TimerCard } from "@/components/timer/TimerCard";
+import { CameraPreview } from "@/components/timer/CameraPreview";
+import { CirclePresenceBar } from "@/components/timer/CirclePresenceBar";
+import { SessionHistoryPanel } from "@/components/SessionHistoryPanel";
+import { SyncInspectorModal } from "@/components/SyncInspectorModal";
+import type { Circle, PresenceSegment, StudySession } from "@/types/study";
+
+const MIN_SAVE_DURATION_MS = 10_000;
+
+function getStudyDayBoundary(nowMs: number, dayStartHour: number): number {
+  const d = new Date(nowMs);
+  const boundary = new Date(d);
+  boundary.setHours(dayStartHour, 0, 0, 0);
+  if (d.getHours() < dayStartHour) {
+    boundary.setDate(boundary.getDate() - 1);
+  }
+  return boundary.getTime();
+}
+
+export function StudyWorkspace() {
+  const searchParams = useSearchParams();
+  const requestedCircleId = searchParams.get("circle");
+
+  const [sessions, setSessions] = useState<StudySession[]>([]);
+  const [circles, setCircles] = useState<Circle[]>([]);
+  const [isLoaded, setIsLoaded] = useState(false);
+  const [dayStartHour, setDayStartHour] = useState<number>(0);
+  const [todayStartMs, setTodayStartMs] = useState<number>(0);
+
+  const [useCamera, setUseCamera] = useState(false);
+  const [showPreview, setShowPreview] = useState(true);
+  const [isZenMode, setIsZenMode] = useState(false);
+  const [isInspectorOpen, setIsInspectorOpen] = useState(false);
+  const [confirmShortSession, setConfirmShortSession] = useState(false);
+
+  const refreshSessions = useCallback(async () => {
+    const [all, prefs] = await Promise.all([
+      getAllSessions(),
+      getPreferences(),
+    ]);
+    setSessions(all);
+    setDayStartHour(prefs.dayStartHour);
+    setTodayStartMs(getStudyDayBoundary(Date.now(), prefs.dayStartHour));
+  }, []);
+
+  const { user, syncState, syncMessage, pendingCount, triggerSync } =
+    useCloudSync({
+      onSynced: refreshSessions,
+    });
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const [loadedSessions, prefs] = await Promise.all([
+          getAllSessions(),
+          getPreferences(),
+        ]);
+        if (!active) return;
+        setSessions(loadedSessions);
+        setDayStartHour(prefs.dayStartHour);
+        setTodayStartMs(getStudyDayBoundary(Date.now(), prefs.dayStartHour));
+      } finally {
+        if (active) setIsLoaded(true);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSessionSaved = useCallback(() => {
+    void refreshSessions().then(() => triggerSync());
+  }, [refreshSessions, triggerSync]);
+
+  const {
+    timerState,
+    mode,
+    setMode,
+    circleId,
+    selectCircle,
+    presenceStatus,
+    setPresenceStatus,
+    label,
+    setLabel,
+    totals,
+    wasRestored,
+    dismissRestored,
+    start,
+    pause,
+    resume,
+    endSession,
+    discardSession,
+  } = useStudyTimer({
+    userId: user?.id ?? null,
+    onSessionSaved: handleSessionSaved,
+  });
+
+  useEffect(() => {
+    if (!user) return;
+
+    let active = true;
+    void fetchMyCircles()
+      .then((loaded) => {
+        if (!active) return;
+        setCircles(loaded);
+
+        if (requestedCircleId) {
+          const matched = loaded.find((c) => c.id === requestedCircleId);
+          if (matched) {
+            if (timerState === "idle") {
+              setMode("circle");
+              selectCircle(matched.id, matched.name);
+            }
+            return;
+          }
+        }
+
+        if (loaded.length > 0 && !circleId) {
+          selectCircle(loaded[0].id, loaded[0].name);
+        }
+      })
+      .catch(() => {
+        // Keep solo timer usable when offline
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [circleId, requestedCircleId, selectCircle, setMode, timerState, user]);
+
+  const visibleCircles = useMemo(() => (user ? circles : []), [circles, user]);
+
+  const activeCircle = useMemo(
+    () =>
+      mode === "circle"
+        ? visibleCircles.find((c) => c.id === circleId) ?? null
+        : null,
+    [circleId, mode, visibleCircles]
+  );
+
+  const { membersWithPresence } = useCirclePresence({
+    circle: activeCircle,
+    userId: user?.id ?? null,
+    timerState,
+    presenceStatus,
+    sessionLabel: label,
+  });
+
+  const {
+    videoRef,
+    cameraStatus,
+    modelStatus,
+    cameraError,
+    modelError,
+    faceDetected,
+    awayGraceSecondsLeft,
+    startCamera,
+    stopCamera,
+  } = usePresenceDetector({
+    isDetecting: timerState === "running",
+    currentPresenceStatus: presenceStatus,
+    onPresenceChange: setPresenceStatus,
+  });
+
+  const stats = useMemo(() => {
+    let totalFocusMs = 0;
+    let todayFocusMs = 0;
+    let todayCount = 0;
+
+    for (const s of sessions) {
+      totalFocusMs += s.focusDurationMs;
+      if (todayStartMs > 0 && s.startTime >= todayStartMs) {
+        todayFocusMs += s.focusDurationMs;
+        todayCount += 1;
+      }
+    }
+
+    return { totalFocusMs, todayFocusMs, todayCount };
+  }, [sessions, todayStartMs]);
+
+  const handleStart = useCallback(async () => {
+    setConfirmShortSession(false);
+    if (useCamera) {
+      const ok = await startCamera();
+      if (!ok) setUseCamera(false);
+    }
+    start();
+  }, [start, startCamera, useCamera]);
+
+  const handlePause = useCallback(() => {
+    pause();
+    stopCamera();
+  }, [pause, stopCamera]);
+
+  const handleResume = useCallback(async () => {
+    setConfirmShortSession(false);
+    if (useCamera) {
+      const ok = await startCamera();
+      if (!ok) setUseCamera(false);
+    }
+    resume();
+  }, [resume, startCamera, useCamera]);
+
+  const finalizeSave = useCallback(async () => {
+    setConfirmShortSession(false);
+    stopCamera();
+    setUseCamera(false);
+    await endSession();
+  }, [endSession, stopCamera]);
+
+  const handleRequestEnd = useCallback(async () => {
+    if (totals.sessionDurationMs < MIN_SAVE_DURATION_MS) {
+      if (timerState === "running") {
+        pause();
+        stopCamera();
+      }
+      setConfirmShortSession(true);
+      return;
+    }
+    await finalizeSave();
+  }, [finalizeSave, pause, stopCamera, timerState, totals.sessionDurationMs]);
+
+  const handleDiscard = useCallback(() => {
+    setConfirmShortSession(false);
+    stopCamera();
+    setUseCamera(false);
+    discardSession();
+  }, [discardSession, stopCamera]);
+
+  // Space: start/pause/resume, Z: Zen Mode
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      const tag = target?.tagName;
+      if (
+        tag === "INPUT" ||
+        tag === "TEXTAREA" ||
+        tag === "SELECT" ||
+        target?.isContentEditable
+      ) {
+        return;
+      }
+
+      if (e.code === "Space" && tag !== "BUTTON") {
+        e.preventDefault();
+        if (timerState === "idle") void handleStart();
+        else if (timerState === "running") handlePause();
+        else if (timerState === "paused") void handleResume();
+      } else if (
+        e.key.toLowerCase() === "z" &&
+        !e.metaKey &&
+        !e.ctrlKey &&
+        !e.altKey
+      ) {
+        setIsZenMode((prev) => !prev);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [handlePause, handleResume, handleStart, timerState]);
+
+  const handleToggleCameraMode = async () => {
+    const next = !useCamera;
+    setUseCamera(next);
+    if (next) {
+      const ok = await startCamera();
+      if (!ok) setUseCamera(false);
+    } else {
+      stopCamera();
+    }
+  };
+
+  const handleRetryCamera = async () => {
+    setUseCamera(true);
+    const ok = await startCamera();
+    if (!ok) setUseCamera(false);
+  };
+
+  const handleDayStartChange = async (hour: number) => {
+    setDayStartHour(hour);
+    setTodayStartMs(getStudyDayBoundary(Date.now(), hour));
+    await savePreferences({ dayStartHour: hour });
+    if (user) {
+      await pushDayStartPreference(user.id, hour);
+    }
+  };
+
+  const handleDelete = useCallback(
+    async (id: string) => {
+      await deleteSession(id);
+      setSessions((prev) => prev.filter((s) => s.id !== id));
+      if (user) void triggerSync();
+    },
+    [triggerSync, user]
+  );
+
+  const handleSaveEdit = useCallback(
+    async (
+      session: StudySession,
+      nextLabel: string,
+      nextFocusSeconds: number
+    ) => {
+      const maxMs = session.sessionDurationMs;
+      const clampedFocusMs = Math.min(
+        maxMs,
+        Math.max(0, nextFocusSeconds * 1000)
+      );
+      const nextAwayMs = Math.max(0, maxMs - clampedFocusMs);
+
+      let nextSegments: PresenceSegment[] = session.segments;
+      if (clampedFocusMs !== session.focusDurationMs) {
+        const rebuilt: PresenceSegment[] = [];
+        const splitPoint = session.startTime + clampedFocusMs;
+        if (clampedFocusMs > 0) {
+          rebuilt.push({
+            id: crypto.randomUUID(),
+            status: "present",
+            startTime: session.startTime,
+            endTime: splitPoint,
+          });
+        }
+        if (nextAwayMs > 0) {
+          rebuilt.push({
+            id: crypto.randomUUID(),
+            status: "away",
+            startTime: splitPoint,
+            endTime: session.endTime,
+          });
+        }
+        nextSegments = rebuilt;
+      }
+
+      const updated = await updateSession(session.id, {
+        label: nextLabel.trim(),
+        focusDurationMs: clampedFocusMs,
+        awayDurationMs: nextAwayMs,
+        segments: nextSegments,
+        synced: false,
+      });
+
+      if (updated) {
+        setSessions((prev) =>
+          prev.map((s) => (s.id === session.id ? updated : s))
+        );
+        if (user) void triggerSync();
+      }
+    },
+    [triggerSync, user]
+  );
+
+  return (
+    <>
+      <div className="flex w-full flex-col gap-8 px-6 py-8 md:px-10 lg:px-12 lg:py-10">
+        <TimerHeader
+          isAuthenticated={Boolean(user)}
+          syncState={syncState}
+          pendingCount={pendingCount}
+          dayStartHour={dayStartHour}
+          onOpenInspector={() => setIsInspectorOpen(true)}
+          onTriggerSync={() => void triggerSync()}
+          onDayStartChange={(h) => void handleDayStartChange(h)}
+        />
+
+        {syncMessage && (
+          <div
+            role="status"
+            className="rounded-2xl bg-[var(--bg-surface)] px-5 py-3.5 text-xs text-[var(--text-muted)]"
+          >
+            {syncMessage}
+          </div>
+        )}
+
+        {wasRestored && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--bg-surface)] px-5 py-3.5 text-xs text-[var(--text-primary)]"
+          >
+            <span>
+              Restored your previous focus session. Resume when ready, or end to
+              save.
+            </span>
+            <button
+              type="button"
+              onClick={dismissRestored}
+              className="text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        <div className="grid items-stretch gap-6 lg:grid-cols-12">
+          <TimerCard
+            timer={{
+              state: timerState,
+              mode,
+              presenceStatus,
+              label,
+              totals,
+              isZenMode,
+              confirmShortSession,
+            }}
+            camera={{
+              enabled: useCamera,
+              status: cameraStatus,
+              error: cameraError,
+              modelError,
+              awayGraceSecondsLeft,
+            }}
+            actions={{
+              onSetMode: setMode,
+              onToggleCamera: () => void handleToggleCameraMode(),
+              onRetryCamera: () => void handleRetryCamera(),
+              onTogglePresence: () =>
+                setPresenceStatus(
+                  presenceStatus === "present" ? "away" : "present"
+                ),
+              onToggleZenMode: () => setIsZenMode((z) => !z),
+              onChangeLabel: setLabel,
+              onStart: () => void handleStart(),
+              onPause: handlePause,
+              onResume: () => void handleResume(),
+              onRequestEnd: () => void handleRequestEnd(),
+              onFinalizeSave: () => void finalizeSave(),
+              onDiscard: handleDiscard,
+            }}
+            circleBar={
+              mode === "circle" ? (
+                <CirclePresenceBar
+                  isAuthenticated={Boolean(user)}
+                  circles={visibleCircles}
+                  selectedCircleId={circleId}
+                  timerState={timerState}
+                  membersWithPresence={membersWithPresence}
+                  onSelectCircle={selectCircle}
+                />
+              ) : null
+            }
+            cameraPreview={
+              useCamera ? (
+                <CameraPreview
+                  videoRef={videoRef}
+                  cameraStatus={cameraStatus}
+                  modelStatus={modelStatus}
+                  faceDetected={faceDetected}
+                  showPreview={showPreview}
+                  timerState={timerState}
+                  onTogglePreview={() => setShowPreview((p) => !p)}
+                  onTurnOff={() => {
+                    stopCamera();
+                    setUseCamera(false);
+                  }}
+                />
+              ) : null
+            }
+          />
+
+          {!isZenMode && (
+            <SessionHistoryPanel
+              sessions={sessions}
+              isLoaded={isLoaded}
+              isRunning={timerState === "running"}
+              todayFocusMs={stats.todayFocusMs}
+              todayCount={stats.todayCount}
+              totalFocusMs={stats.totalFocusMs}
+              onSaveEdit={handleSaveEdit}
+              onDelete={handleDelete}
+            />
+          )}
+        </div>
+      </div>
+
+      <SyncInspectorModal
+        isOpen={isInspectorOpen}
+        onClose={() => setIsInspectorOpen(false)}
+        userId={user?.id ?? null}
+        latestSession={sessions[0] ?? null}
+      />
+    </>
+  );
+}

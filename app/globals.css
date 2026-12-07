@@ -1,26 +1,155 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-canvas: #141717;
+  --bg-surface: #1d2222;
+  --bg-surface-elevated: #242a2a;
+  --border-muted: #2c3332;
+  --accent-primary: #5e8c7a;
+  --accent-hover: #7aa896;
+  --text-primary: #e6e8e6;
+  --text-muted: #949e9a;
+  --ease-orbital: cubic-bezier(0.22, 1, 0.36, 1);
+  color-scheme: dark;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --color-obsidian: var(--bg-canvas);
+  --color-basalt: var(--bg-surface);
+  --color-basalt-elevated: var(--bg-surface-elevated);
+  --color-ash: var(--border-muted);
+  --color-sage: var(--accent-primary);
+  --color-seafoam: var(--accent-hover);
+  --color-chalk: var(--text-primary);
+  --color-stone: var(--text-muted);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  scroll-behavior: auto;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+::selection {
+  background-color: rgba(94, 140, 122, 0.35);
+  color: var(--text-primary);
+}
+
+/* Smooth custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-muted);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent-primary);
+}
+
+/* Awwwards letter-roll navigation micro-interaction */
+.nav-roll {
+  display: inline-grid;
+  overflow: clip;
+}
+
+.nav-roll > span {
+  grid-area: 1 / 1;
+  transition: translate 0.45s cubic-bezier(0.165, 0.84, 0.44, 1);
+}
+
+.nav-roll > span + span {
+  translate: 0 110%;
+  color: var(--text-primary);
+}
+
+@media (hover: hover) {
+  .nav-roll:hover > span {
+    translate: 0 -110%;
+  }
+  .nav-roll:hover > span + span {
+    translate: 0 0;
+  }
+}
+
+.nav-roll:focus-visible > span {
+  translate: 0 -110%;
+}
+
+.nav-roll:focus-visible > span + span {
+  translate: 0 0;
+}
+
+/* Pointer-origin radial flood button */
+.cta-flood {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  transition: color 0.35s var(--ease-orbital), transform 0.35s var(--ease-orbital);
+}
+
+.cta-flood__fill {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-color: var(--accent-hover);
+  clip-path: circle(0% at 50% 50%);
+}
+
+.cta-flood:active {
+  transform: scale(0.98);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .nav-roll > span {
+    transition: none;
+    translate: none !important;
+  }
+
+  .nav-roll > span + span {
+    visibility: hidden;
+  }
+
+  .nav-roll:hover,
+  .nav-roll:focus-visible {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+
+  .cta-flood__fill {
+    clip-path: none !important;
+    opacity: 0;
+  }
+
+  .cta-flood:hover .cta-flood__fill,
+  .cta-flood:focus-visible .cta-flood__fill {
+    opacity: 1;
+  }
 }
