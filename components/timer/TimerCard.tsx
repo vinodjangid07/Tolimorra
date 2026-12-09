@@ -67,90 +67,123 @@ export function TimerCard({
   return (
     <section
       aria-label="Study Timer"
-      className={`flex flex-col justify-between rounded-3xl bg-[var(--bg-surface)] p-7 sm:p-10 ${
-        isZenMode ? "lg:col-span-12" : "lg:col-span-7"
-      }`}
+      className={
+        isZenMode
+          ? "fixed inset-0 z-50 flex flex-col justify-between bg-[var(--bg-canvas)] p-6 sm:p-10"
+          : "flex flex-col justify-between rounded-3xl bg-[var(--bg-surface)] p-7 sm:p-10 lg:col-span-7"
+      }
     >
       {/* Top Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex rounded-xl bg-[var(--bg-canvas)] p-1">
-          <button
-            type="button"
-            disabled={state !== "idle"}
-            onClick={() => actions.onSetMode("solo")}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              mode === "solo"
-                ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            } disabled:cursor-not-allowed`}
-          >
-            Solo
-          </button>
-          <button
-            type="button"
-            disabled={state !== "idle"}
-            onClick={() => actions.onSetMode("circle")}
-            className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              mode === "circle"
-                ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
-                : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            } disabled:cursor-not-allowed`}
-          >
-            Circles
-          </button>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={actions.onToggleCamera}
-            className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
-              camera.enabled
-                ? "bg-[var(--accent-primary)]/20 text-[var(--accent-hover)]"
-                : "bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-            }`}
-          >
-            {camera.enabled ? (
-              <Video className="h-3.5 w-3.5" />
-            ) : (
-              <VideoOff className="h-3.5 w-3.5" />
-            )}
-            <span>{camera.enabled ? "Camera On" : "Camera Off"}</span>
-          </button>
-
-          {(state !== "idle" || camera.status === "active") && (
-            <button
-              type="button"
-              onClick={actions.onTogglePresence}
-              className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
+        {isZenMode ? (
+          <div className="flex items-center gap-2.5 text-xs text-[var(--text-muted)]">
+            <span
+              className={`h-2 w-2 rounded-full ${
                 presenceStatus === "present"
-                  ? "bg-[var(--bg-surface-elevated)] text-[var(--accent-hover)]"
-                  : "bg-[var(--bg-canvas)] text-[var(--text-muted)]"
+                  ? "bg-[var(--accent-hover)]"
+                  : "bg-[var(--text-muted)]/50"
               }`}
-              title={
-                camera.enabled && camera.status === "active"
-                  ? "Driven automatically by on-device MediaPipe (15s grace)"
-                  : "Click to toggle presence manually"
-              }
-            >
+            />
+            <span>
               {presenceStatus === "present"
                 ? camera.awayGraceSecondsLeft !== null &&
                   camera.awayGraceSecondsLeft > 0
                   ? `Away in ${camera.awayGraceSecondsLeft}s`
                   : "Present at desk"
                 : "Away"}
+            </span>
+          </div>
+        ) : (
+          <div className="inline-flex rounded-xl bg-[var(--bg-canvas)] p-1">
+            <button
+              type="button"
+              disabled={state !== "idle"}
+              onClick={() => actions.onSetMode("solo")}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                mode === "solo"
+                  ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              } disabled:cursor-not-allowed`}
+            >
+              Solo
             </button>
+            <button
+              type="button"
+              disabled={state !== "idle"}
+              onClick={() => actions.onSetMode("circle")}
+              className={`rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                mode === "circle"
+                  ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
+                  : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+              } disabled:cursor-not-allowed`}
+            >
+              Circles
+            </button>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center gap-2">
+          {!isZenMode && (
+            <>
+              <button
+                type="button"
+                onClick={actions.onToggleCamera}
+                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                  camera.enabled
+                    ? "bg-[var(--accent-primary)]/20 text-[var(--accent-hover)]"
+                    : "bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                }`}
+              >
+                {camera.enabled ? (
+                  <Video className="h-3.5 w-3.5" />
+                ) : (
+                  <VideoOff className="h-3.5 w-3.5" />
+                )}
+                <span>{camera.enabled ? "Camera On" : "Camera Off"}</span>
+              </button>
+
+              {(state !== "idle" || camera.status === "active") && (
+                <button
+                  type="button"
+                  onClick={actions.onTogglePresence}
+                  className={`rounded-xl px-3.5 py-1.5 text-xs font-medium transition-colors ${
+                    presenceStatus === "present"
+                      ? "bg-[var(--bg-surface-elevated)] text-[var(--accent-hover)]"
+                      : "bg-[var(--bg-canvas)] text-[var(--text-muted)]"
+                  }`}
+                  title={
+                    camera.enabled && camera.status === "active"
+                      ? "Driven automatically by on-device MediaPipe (15s grace)"
+                      : "Click to toggle presence manually"
+                  }
+                >
+                  {presenceStatus === "present"
+                    ? camera.awayGraceSecondsLeft !== null &&
+                      camera.awayGraceSecondsLeft > 0
+                      ? `Away in ${camera.awayGraceSecondsLeft}s`
+                      : "Present at desk"
+                    : "Away"}
+                </button>
+              )}
+            </>
           )}
 
           <button
             type="button"
             onClick={actions.onToggleZenMode}
-            title={isZenMode ? "Exit Zen Mode (Z)" : "Zen Mode (Z)"}
+            title={isZenMode ? "Exit Zen Mode (Esc)" : "Zen Mode (Z)"}
             aria-label={isZenMode ? "Exit Zen Mode" : "Enter Zen Mode"}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[var(--bg-canvas)] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
+            className={`inline-flex items-center justify-center rounded-xl transition-colors ${
+              isZenMode
+                ? "gap-1.5 bg-[var(--bg-surface)] px-3 py-1.5 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                : "h-8 w-8 bg-[var(--bg-canvas)] text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+            }`}
           >
             {isZenMode ? (
-              <Minimize2 className="h-3.5 w-3.5" />
+              <>
+                <Minimize2 className="h-3.5 w-3.5" />
+                <span>Exit Zen</span>
+              </>
             ) : (
               <Maximize2 className="h-3.5 w-3.5" />
             )}
@@ -177,7 +210,7 @@ export function TimerCard({
         </div>
       )}
 
-      {circleBar}
+      {!isZenMode && circleBar}
 
       {/* Center Readout & Preview */}
       <div className="my-12 flex flex-col items-center gap-7 sm:my-14">
@@ -189,7 +222,13 @@ export function TimerCard({
               ? "Session paused"
               : "Active focus"}
           </p>
-          <div className="mt-3 font-mono text-7xl font-light tracking-tight text-[var(--text-primary)] tabular-nums sm:text-8xl">
+          <div
+            className={`mt-3 font-mono font-light tracking-tight text-[var(--text-primary)] tabular-nums ${
+              isZenMode
+                ? "text-7xl sm:text-9xl"
+                : "text-7xl sm:text-8xl"
+            }`}
+          >
             {formatTimerDisplay(totals.focusDurationMs)}
           </div>
 
@@ -211,25 +250,35 @@ export function TimerCard({
           )}
         </div>
 
-        {cameraPreview}
+        <div className={isZenMode ? "sr-only" : undefined}>
+          {cameraPreview}
+        </div>
       </div>
 
       {/* Bottom Objective Input & Primary Action */}
       <div className="space-y-5">
-        <div className="mx-auto max-w-sm">
-          <label htmlFor="session-label" className="sr-only">
-            Session label
-          </label>
-          <input
-            id="session-label"
-            type="text"
-            value={label}
-            onChange={(e) => actions.onChangeLabel(e.target.value)}
-            placeholder="Session objective (optional)"
-            maxLength={60}
-            className="w-full rounded-xl bg-[var(--bg-canvas)] px-4 py-3 text-center text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/60 focus:outline-2 focus:outline-[var(--accent-primary)]"
-          />
-        </div>
+        {isZenMode ? (
+          label.trim() ? (
+            <p className="text-center text-sm text-[var(--text-muted)]">
+              {label}
+            </p>
+          ) : null
+        ) : (
+          <div className="mx-auto max-w-sm">
+            <label htmlFor="session-label" className="sr-only">
+              Session label
+            </label>
+            <input
+              id="session-label"
+              type="text"
+              value={label}
+              onChange={(e) => actions.onChangeLabel(e.target.value)}
+              placeholder="Session objective (optional)"
+              maxLength={60}
+              className="w-full rounded-xl bg-[var(--bg-canvas)] px-4 py-3 text-center text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/60 focus:outline-2 focus:outline-[var(--accent-primary)]"
+            />
+          </div>
+        )}
 
         {confirmShortSession ? (
           <div className="mx-auto flex max-w-md flex-wrap items-center justify-between gap-3 rounded-2xl bg-[var(--bg-canvas)] px-4 py-3 text-xs">

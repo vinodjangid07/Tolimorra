@@ -32,16 +32,18 @@ export const SessionHistoryPanel = memo(function SessionHistoryPanel({
 }: SessionHistoryPanelProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editingLabel, setEditingLabel] = useState("");
-  const [editingFocusSeconds, setEditingFocusSeconds] = useState<number>(0);
 
   const startEditing = (session: StudySession) => {
     setEditingId(session.id);
     setEditingLabel(session.label);
-    setEditingFocusSeconds(Math.round(session.focusDurationMs / 1000));
   };
 
   const handleSave = async (session: StudySession) => {
-    await onSaveEdit(session, editingLabel, editingFocusSeconds);
+    await onSaveEdit(
+      session,
+      editingLabel,
+      Math.round(session.focusDurationMs / 1000)
+    );
     setEditingId(null);
   };
 
@@ -122,10 +124,6 @@ export const SessionHistoryPanel = memo(function SessionHistoryPanel({
           <ul className="mt-4 max-h-[380px] space-y-2.5 overflow-y-auto pr-1">
             {sessions.map((session) => {
               const isEditing = editingId === session.id;
-              const totalSeconds = Math.max(
-                0,
-                Math.round(session.sessionDurationMs / 1000)
-              );
 
               return (
                 <li
@@ -133,68 +131,37 @@ export const SessionHistoryPanel = memo(function SessionHistoryPanel({
                   className="rounded-2xl bg-[var(--bg-canvas)] px-4 py-3.5"
                 >
                   {isEditing ? (
-                    <div className="space-y-3">
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <input
-                          type="text"
-                          value={editingLabel}
-                          onChange={(e) => setEditingLabel(e.target.value)}
-                          placeholder="Session objective"
-                          onKeyDown={(e) => {
-                            if (e.key === "Enter") void handleSave(session);
-                            if (e.key === "Escape") setEditingId(null);
-                          }}
-                          autoFocus
-                          className="w-full max-w-[200px] rounded-lg bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:outline-2 focus:outline-[var(--accent-primary)]"
-                        />
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <input
+                        type="text"
+                        value={editingLabel}
+                        onChange={(e) => setEditingLabel(e.target.value)}
+                        placeholder="Session objective"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter") void handleSave(session);
+                          if (e.key === "Escape") setEditingId(null);
+                        }}
+                        autoFocus
+                        className="min-w-0 flex-1 rounded-lg bg-[var(--bg-surface)] px-3 py-1.5 text-sm text-[var(--text-primary)] focus:outline-2 focus:outline-[var(--accent-primary)]"
+                      />
 
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            onClick={() => void handleSave(session)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 py-1 text-xs font-semibold text-[var(--bg-canvas)] hover:bg-[var(--accent-hover)]"
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                            <span>Save</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setEditingId(null)}
-                            className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                          >
-                            <X className="h-3.5 w-3.5" />
-                          </button>
-                        </div>
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => void handleSave(session)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--accent-primary)] px-2.5 py-1 text-xs font-semibold text-[var(--bg-canvas)] hover:bg-[var(--accent-hover)]"
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          <span>Save</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setEditingId(null)}
+                          className="inline-flex items-center gap-1 rounded-lg bg-[var(--bg-surface)] px-2.5 py-1 text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                        </button>
                       </div>
-
-                      {totalSeconds > 0 && (
-                        <div className="rounded-xl bg-[var(--bg-surface)] p-3">
-                          <div className="mb-1.5 flex items-center justify-between text-[11px] text-[var(--text-muted)]">
-                            <span>Adjust Focus</span>
-                            <span className="font-mono text-[var(--text-primary)]">
-                              {formatHumanDuration(editingFocusSeconds * 1000)}{" "}
-                              focus ·{" "}
-                              {formatHumanDuration(
-                                Math.max(
-                                  0,
-                                  totalSeconds - editingFocusSeconds
-                                ) * 1000
-                              )}{" "}
-                              away
-                            </span>
-                          </div>
-                          <input
-                            type="range"
-                            min={0}
-                            max={totalSeconds}
-                            value={editingFocusSeconds}
-                            onChange={(e) =>
-                              setEditingFocusSeconds(Number(e.target.value))
-                            }
-                            className="w-full cursor-pointer accent-[var(--accent-primary)]"
-                          />
-                        </div>
-                      )}
                     </div>
                   ) : (
                     <div className="flex items-center justify-between gap-3">

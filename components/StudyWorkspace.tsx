@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   deleteSession,
@@ -114,8 +114,15 @@ export function StudyWorkspace() {
     onSessionSaved: handleSessionSaved,
   });
 
+  const timerStateRef = useRef(timerState);
   useEffect(() => {
-    if (!user) return;
+    timerStateRef.current = timerState;
+  }, [timerState]);
+
+  const userId = user?.id ?? null;
+
+  useEffect(() => {
+    if (!userId) return;
 
     let active = true;
     void fetchMyCircles()
@@ -126,7 +133,7 @@ export function StudyWorkspace() {
         if (requestedCircleId) {
           const matched = loaded.find((c) => c.id === requestedCircleId);
           if (matched) {
-            if (timerState === "idle") {
+            if (timerStateRef.current === "idle") {
               setMode("circle");
               selectCircle(matched.id, matched.name);
             }
@@ -145,7 +152,7 @@ export function StudyWorkspace() {
     return () => {
       active = false;
     };
-  }, [circleId, requestedCircleId, selectCircle, setMode, timerState, user]);
+  }, [circleId, requestedCircleId, selectCircle, setMode, userId]);
 
   const visibleCircles = useMemo(() => (user ? circles : []), [circles, user]);
 
@@ -260,6 +267,11 @@ export function StudyWorkspace() {
         return;
       }
 
+      if (e.key === "Escape" && isZenMode) {
+        setIsZenMode(false);
+        return;
+      }
+
       if (e.code === "Space" && tag !== "BUTTON") {
         e.preventDefault();
         if (timerState === "idle") void handleStart();
@@ -277,7 +289,7 @@ export function StudyWorkspace() {
 
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [handlePause, handleResume, handleStart, timerState]);
+  }, [handlePause, handleResume, handleStart, isZenMode, timerState]);
 
   const handleToggleCameraMode = async () => {
     const next = !useCamera;
