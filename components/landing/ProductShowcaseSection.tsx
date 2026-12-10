@@ -4,13 +4,13 @@ export function ProductShowcaseSection() {
   return (
     <section
       id="overview"
-      className="w-full px-6 py-20 md:px-12 lg:px-16 xl:px-20 sm:py-28"
+      className="w-full px-4 pt-6 pb-16 sm:px-6 sm:py-20 md:px-12 lg:px-16 lg:py-28 xl:px-20"
     >
-      <div className="space-y-8">
-        {/* Scene 1: Wide feature split — Automatic Presence */}
+      <div className="space-y-12 sm:space-y-16">
+        {/* Scene 1: Editorial split directly on canvas — single clean surface preview */}
         <div
           data-reveal-block
-          className="grid items-center gap-10 rounded-3xl bg-[var(--bg-surface)] p-8 sm:p-14 lg:grid-cols-12"
+          className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14"
         >
           <div className="space-y-5 lg:col-span-6">
             <h2 className="font-[family-name:var(--font-instrument-serif)] text-4xl leading-[1.04] tracking-tight text-[var(--text-primary)] sm:text-5xl">
@@ -26,13 +26,13 @@ export function ProductShowcaseSection() {
 
           <div
             aria-hidden="true"
-            className="rounded-2xl bg-[var(--bg-canvas)] p-7 sm:p-9 lg:col-span-6"
+            className="rounded-3xl bg-[var(--bg-surface)] p-8 sm:p-10 lg:col-span-6"
           >
             <div className="flex items-center justify-between gap-4">
               <span className="text-sm font-medium text-[var(--text-muted)]">
                 Organic Chemistry
               </span>
-              <span className="rounded-full bg-[var(--accent-primary)]/20 px-3.5 py-1 text-xs font-medium text-[var(--accent-hover)]">
+              <span className="rounded-full bg-[var(--accent-primary)]/18 px-3.5 py-1 text-xs font-medium text-[var(--accent-hover)]">
                 Present at desk
               </span>
             </div>
@@ -41,10 +41,10 @@ export function ProductShowcaseSection() {
               01:24:10
             </div>
 
-            <div className="space-y-2.5">
-              <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface)]">
+            <div className="space-y-3">
+              <div className="flex h-2.5 w-full overflow-hidden rounded-full bg-[var(--bg-surface-elevated)]">
                 <div className="h-full w-3/5 bg-[var(--accent-primary)]" />
-                <div className="h-full w-1/12 bg-[var(--bg-surface-elevated)]" />
+                <div className="h-full w-1/12 bg-transparent" />
                 <div className="h-full flex-1 bg-[var(--accent-primary)]" />
               </div>
               <div className="flex justify-between text-xs text-[var(--text-muted)]">
@@ -57,7 +57,7 @@ export function ProductShowcaseSection() {
           </div>
         </div>
 
-        {/* Scene 2: Asymmetric 2-column split — Shared Circles & Personal Rhythm */}
+        {/* Scene 2: Two clean flat-structured surfaces with zero nested card boxes */}
         <div className="grid gap-8 lg:grid-cols-12">
           <div
             data-reveal-block
@@ -74,11 +74,8 @@ export function ProductShowcaseSection() {
               </p>
             </div>
 
-            <div
-              aria-hidden="true"
-              className="rounded-2xl bg-[var(--bg-canvas)] p-6"
-            >
-              <div className="mb-5 flex items-center justify-between text-xs text-[var(--text-muted)]">
+            <div aria-hidden="true">
+              <div className="mb-3 flex items-center justify-between text-xs text-[var(--text-muted)]">
                 <span className="font-medium text-[var(--text-primary)]">
                   Late Night Library
                 </span>
@@ -87,7 +84,7 @@ export function ProductShowcaseSection() {
                 </span>
               </div>
 
-              <div className="space-y-3">
+              <div className="divide-y divide-[var(--bg-canvas)]/80">
                 {[
                   { initial: "A", name: "Ananya", state: "Studying", active: true },
                   { initial: "R", name: "Rohan", state: "Studying", active: true },
@@ -95,10 +92,10 @@ export function ProductShowcaseSection() {
                 ].map((person) => (
                   <div
                     key={person.name}
-                    className="flex items-center justify-between rounded-xl bg-[var(--bg-surface)] px-4 py-3"
+                    className="flex items-center justify-between py-3.5"
                   >
                     <div className="flex items-center gap-3">
-                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-primary)]/20 text-xs font-semibold text-[var(--accent-hover)]">
+                      <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--accent-primary)]/18 text-xs font-semibold text-[var(--accent-hover)]">
                         {person.initial}
                       </span>
                       <span className="text-sm font-medium text-[var(--text-primary)]">
@@ -134,11 +131,8 @@ export function ProductShowcaseSection() {
               </p>
             </div>
 
-            <div
-              aria-hidden="true"
-              className="rounded-2xl bg-[var(--bg-canvas)] p-6"
-            >
-              <div className="mb-5 flex items-baseline justify-between">
+            <div aria-hidden="true">
+              <div className="mb-6 flex items-baseline justify-between">
                 <span className="text-sm font-medium text-[var(--text-primary)]">
                   This week
                 </span>
@@ -147,7 +141,7 @@ export function ProductShowcaseSection() {
                 </span>
               </div>
 
-              <div className="flex h-28 items-end gap-2.5">
+              <div className="flex h-32 items-end gap-3">
                 {[
                   { day: "Mon", height: "h-12", highlight: false },
                   { day: "Tue", height: "h-20", highlight: false },
@@ -159,14 +153,14 @@ export function ProductShowcaseSection() {
                 ].map((bar) => (
                   <div
                     key={bar.day}
-                    className="flex flex-1 flex-col items-center gap-2"
+                    className="flex flex-1 flex-col items-center gap-2.5"
                   >
                     <div className="flex w-full flex-1 items-end">
                       <span
                         className={`w-full rounded-lg ${bar.height} ${
                           bar.highlight
                             ? "bg-[var(--accent-hover)]"
-                            : "bg-[var(--accent-primary)]/55"
+                            : "bg-[var(--accent-primary)]/50"
                         }`}
                       />
                     </div>

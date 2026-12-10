@@ -1,14 +1,14 @@
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #141717;
-  --bg-surface: #1d2222;
-  --bg-surface-elevated: #242a2a;
-  --border-muted: #2c3332;
+  --bg-canvas: #0f1313;
+  --bg-surface: #171c1c;
+  --bg-surface-elevated: #202727;
+  --border-muted: #2a3232;
   --accent-primary: #5e8c7a;
   --accent-hover: #7aa896;
-  --text-primary: #e6e8e6;
-  --text-muted: #949e9a;
+  --text-primary: #e8ecea;
+  --text-muted: #939e9a;
   --ease-orbital: cubic-bezier(0.22, 1, 0.36, 1);
   color-scheme: dark;
 }

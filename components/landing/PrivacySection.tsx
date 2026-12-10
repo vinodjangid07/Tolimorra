@@ -27,7 +27,7 @@ export function PrivacySection() {
   return (
     <section
       id="privacy"
-      className="w-full px-6 py-20 md:px-12 lg:px-16 xl:px-20 sm:py-28"
+      className="w-full px-4 py-16 sm:px-6 sm:py-24 md:px-12 lg:px-16 lg:py-28 xl:px-20"
     >
       <div className="grid items-start gap-12 lg:grid-cols-12">
         <div data-reveal-block className="space-y-5 lg:col-span-5">
@@ -39,17 +39,17 @@ export function PrivacySection() {
           </p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:col-span-7">
+        <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:col-span-7">
           {PRIVACY_PROMISES.map((item) => (
-            <div
-              key={item.title}
-              data-reveal-block
-              className="rounded-3xl bg-[var(--bg-surface)] p-7 sm:p-8"
-            >
+            <div key={item.title} data-reveal-block className="space-y-3">
+              <span
+                aria-hidden="true"
+                className="block h-1 w-6 rounded-full bg-[var(--accent-primary)]"
+              />
               <h3 className="text-base font-semibold text-[var(--text-primary)]">
                 {item.title}
               </h3>
-              <p className="mt-3 text-sm leading-relaxed text-[var(--text-muted)]">
+              <p className="text-sm leading-relaxed text-[var(--text-muted)]">
                 {item.description}
               </p>
             </div>

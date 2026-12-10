@@ -157,7 +157,7 @@ export function CirclesManager() {
 
   return (
     <>
-      <div className="flex w-full flex-col gap-8 px-6 py-8 md:px-10 lg:px-12 lg:py-10">
+      <div className="flex w-full flex-col gap-8 px-4 py-6 sm:px-6 md:px-10 lg:px-12 lg:py-10">
         <div>
           <h1 className="text-2xl font-semibold tracking-tight text-[var(--text-primary)]">
             Study Circles
@@ -212,12 +212,13 @@ export function CirclesManager() {
             />
 
             <section aria-label="Your Circles" className="space-y-4">
-              <div className="flex items-center justify-between">
-                <h2 className="text-xs font-medium uppercase tracking-wider text-[var(--text-muted)]">
+              <div className="flex items-baseline gap-3">
+                <h2 className="text-sm font-semibold text-[var(--text-primary)]">
                   Your Circles
                 </h2>
                 <span className="font-mono text-xs text-[var(--text-muted)]">
-                  {visibleCircles.length} joined
+                  {visibleCircles.length}{" "}
+                  {visibleCircles.length === 1 ? "circle" : "circles"}
                 </span>
               </div>
 
@@ -237,7 +238,13 @@ export function CirclesManager() {
                   </p>
                 </div>
               ) : (
-                <div className="grid gap-6 md:grid-cols-2">
+                <div
+                  className={
+                    visibleCircles.length === 1
+                      ? "grid max-w-xl gap-6"
+                      : "grid gap-6 md:grid-cols-2"
+                  }
+                >
                   {visibleCircles.map((circle) => (
                     <CircleCard
                       key={circle.id}

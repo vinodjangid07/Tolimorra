@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import type { User } from "@supabase/supabase-js";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -10,6 +9,7 @@ import Lenis from "lenis";
 import { createClient } from "@/utils/supabase/client";
 import { AuthModal } from "@/components/AuthModal";
 import { LandingHeader } from "@/components/landing/LandingHeader";
+import { HeroBlackHole } from "@/components/landing/black-hole/HeroBlackHole";
 import { ProductShowcaseSection } from "@/components/landing/ProductShowcaseSection";
 import { PrivacySection } from "@/components/landing/PrivacySection";
 import { LandingFooter } from "@/components/landing/LandingFooter";
@@ -18,7 +18,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export function LandingExperience() {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const heroLogoRef = useRef<HTMLDivElement | null>(null);
+  const heroSectionRef = useRef<HTMLElement | null>(null);
 
   const [user, setUser] = useState<User | null>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
@@ -117,34 +117,13 @@ export function LandingExperience() {
 
     const ctx = gsap.context(() => {
       gsap.from("[data-hero-reveal]", {
-        y: 36,
+        y: 32,
         opacity: 0,
         duration: 1.05,
-        stagger: 0.08,
+        stagger: 0.09,
         ease: "power3.out",
         clearProps: "transform",
       });
-
-      if (heroLogoRef.current) {
-        gsap.to(heroLogoRef.current, {
-          scale: 1.025,
-          duration: 4.5,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
-
-        gsap.to(heroLogoRef.current, {
-          yPercent: 14,
-          ease: "none",
-          scrollTrigger: {
-            trigger: "[data-hero-section]",
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-      }
 
       gsap.utils.toArray<HTMLElement>("[data-reveal-block]").forEach((el) => {
         gsap.from(el, {
@@ -162,23 +141,7 @@ export function LandingExperience() {
       });
     }, rootRef);
 
-    const onPointerMove = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse" || !heroLogoRef.current) return;
-      const nx = (e.clientX / window.innerWidth - 0.5) * 2;
-      const ny = (e.clientY / window.innerHeight - 0.5) * 2;
-      gsap.to(heroLogoRef.current, {
-        x: nx * 16,
-        y: ny * 12,
-        duration: 1.1,
-        ease: "power2.out",
-        overwrite: "auto",
-      });
-    };
-
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-
     return () => {
-      window.removeEventListener("pointermove", onPointerMove);
       cleanups.forEach((fn) => fn());
       ctx.revert();
       gsap.ticker.remove(tick);
@@ -209,67 +172,51 @@ export function LandingExperience() {
         />
 
         <main className="w-full">
+          {/* Full-bleed WebGPU Black Hole Stage */}
           <section
+            ref={heroSectionRef}
             data-hero-section
-            className="relative flex min-h-screen w-full items-center px-6 pt-24 pb-16 md:px-12 lg:px-16 xl:px-20"
+            className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pt-28 pb-12 sm:px-6 sm:pt-32 sm:pb-14 md:px-12 lg:px-16 xl:px-20"
           >
-            <div className="grid w-full items-center gap-12 lg:grid-cols-12 lg:gap-10">
-              <div className="lg:col-span-7">
-                <h1
-                  data-hero-reveal
-                  className="font-[family-name:var(--font-instrument-serif)] text-[clamp(3.25rem,7.2vw,7.5rem)] leading-[0.94] tracking-tight text-[var(--text-primary)]"
-                >
-                  Quiet hours,{" "}
-                  <span className="italic text-[var(--accent-hover)]">
-                    measured
-                  </span>{" "}
-                  by presence.
-                </h1>
+            <HeroBlackHole interactionRef={heroSectionRef} />
 
-                <p
-                  data-hero-reveal
-                  className="mt-8 max-w-2xl text-base leading-relaxed text-[var(--text-muted)] sm:text-xl"
-                >
-                  Keep your camera on your desk, not in a call. Tolimorra tracks
-                  honest study time privately on your screen and lets friends
-                  work quietly alongside you.
+            <div className="relative z-10 max-w-4xl pt-2 lg:pt-8">
+              <h1
+                data-hero-reveal
+                className="font-[family-name:var(--font-instrument-serif)] text-[clamp(3.25rem,7.8vw,7.4rem)] leading-[0.92] tracking-[-0.025em] text-[var(--text-primary)]"
+              >
+                Quiet hours,{" "}
+                <span className="italic text-[var(--accent-hover)]">
+                  measured
+                </span>{" "}
+                <br className="hidden sm:inline" />
+                by presence.
+              </h1>
+            </div>
+
+            <div className="relative z-10 mt-auto flex flex-col justify-between gap-8 pt-36 sm:pt-44 lg:flex-row lg:items-end lg:pt-20">
+              <div data-hero-reveal className="max-w-md space-y-6">
+                <p className="text-base leading-relaxed text-[var(--text-muted)] sm:text-lg">
+                  Keep your camera on your desk, not in a call. Tolimorra
+                  tracks honest focus time privately on your screen while
+                  friends study alongside you.
                 </p>
 
-                <div
-                  data-hero-reveal
-                  className="mt-10 flex flex-wrap items-center gap-4"
-                >
+                <div className="flex flex-wrap items-center gap-3.5">
                   <Link
                     href="/dashboard"
                     data-flood
-                    className="cta-flood inline-flex items-center justify-center rounded-full bg-[var(--accent-primary)] px-9 py-4 text-sm font-semibold text-[var(--bg-canvas)]"
+                    className="cta-flood inline-flex items-center justify-center rounded-full bg-[var(--accent-primary)] px-8 py-3.5 text-sm font-semibold text-[var(--bg-canvas)]"
                   >
                     <span className="cta-flood__fill" aria-hidden="true" />
                     <span>Start studying</span>
                   </Link>
                   <a
                     href="#overview"
-                    className="inline-flex items-center justify-center rounded-full bg-[var(--bg-surface)] px-8 py-4 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)]"
+                    className="inline-flex items-center justify-center rounded-full bg-[var(--bg-surface)]/85 px-7 py-3.5 text-sm font-medium text-[var(--text-primary)] backdrop-blur-sm transition-colors hover:bg-[var(--bg-surface-elevated)]"
                   >
                     How it works
                   </a>
-                </div>
-              </div>
-
-              <div className="flex justify-center lg:col-span-5">
-                <div
-                  ref={heroLogoRef}
-                  data-hero-reveal
-                  className="relative flex aspect-square w-full max-w-[360px] items-center justify-center sm:max-w-[460px] lg:max-w-[540px] will-change-transform"
-                >
-                  <Image
-                    src="/logo.webp"
-                    alt="Tolimorra mark"
-                    width={560}
-                    height={560}
-                    priority
-                    className="h-auto w-full select-none object-contain"
-                  />
                 </div>
               </div>
             </div>

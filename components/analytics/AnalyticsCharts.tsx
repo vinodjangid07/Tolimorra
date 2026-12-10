@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  Area,
-  AreaChart,
   Bar,
   BarChart,
   CartesianGrid,
@@ -90,17 +88,17 @@ export function DailyAndHourlyCharts({
               Daily Focus &amp; Together Time
             </h2>
             <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-              Minutes focused per study day (rollover at{" "}
+              Focus duration per study day (rollover at{" "}
               {dayStartHour === 0 ? "12 AM" : `${dayStartHour} AM`})
             </p>
           </div>
           <div className="flex items-center gap-4 text-[11px] text-[var(--text-muted)]">
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-[var(--accent-primary)]" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-[#5e8c7a]" />
               Focus
             </span>
             <span className="flex items-center gap-1.5">
-              <span className="h-2.5 w-2.5 rounded-xs bg-[var(--accent-hover)]" />
+              <span className="h-2.5 w-2.5 rounded-xs bg-[#d4a373]" />
               Together
             </span>
           </div>
@@ -110,7 +108,7 @@ export function DailyAndHourlyCharts({
           <ResponsiveContainer width="100%" height="100%">
             <BarChart
               data={dailySeries}
-              margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
+              margin={{ top: 4, right: 4, left: -12, bottom: 0 }}
             >
               <CartesianGrid
                 stroke="#2c3332"
@@ -139,12 +137,14 @@ export function DailyAndHourlyCharts({
                 dataKey="focusMinutes"
                 name="Focus"
                 fill="#5e8c7a"
+                maxBarSize={36}
                 radius={[6, 6, 0, 0]}
               />
               <Bar
                 dataKey="togetherMinutes"
                 name="Together"
-                fill="#7aa896"
+                fill="#d4a373"
+                maxBarSize={36}
                 radius={[6, 6, 0, 0]}
               />
             </BarChart>
@@ -161,15 +161,15 @@ export function DailyAndHourlyCharts({
             Peak Focus Hours
           </h2>
           <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-            Circadian distribution across 24 hours
+            Distribution across the 24-hour clock
           </p>
         </div>
 
         <div className="h-64 w-full">
           <ResponsiveContainer width="100%" height="100%">
-            <AreaChart
+            <BarChart
               data={hourlySeries}
-              margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
+              margin={{ top: 4, right: 4, left: -12, bottom: 0 }}
             >
               <CartesianGrid
                 stroke="#2c3332"
@@ -191,17 +191,18 @@ export function DailyAndHourlyCharts({
                 axisLine={false}
                 tickFormatter={formatAxisTick}
               />
-              <Tooltip content={<ChartTooltip />} />
-              <Area
-                type="monotone"
+              <Tooltip
+                content={<ChartTooltip />}
+                cursor={{ fill: "rgba(94, 140, 122, 0.08)" }}
+              />
+              <Bar
                 dataKey="focusMinutes"
                 name="Focus"
-                stroke="#7aa896"
-                strokeWidth={2}
-                fill="#5e8c7a"
-                fillOpacity={0.22}
+                fill="#7aa896"
+                maxBarSize={24}
+                radius={[4, 4, 0, 0]}
               />
-            </AreaChart>
+            </BarChart>
           </ResponsiveContainer>
         </div>
       </section>
@@ -224,7 +225,7 @@ export function WeekdayBarChart({
           Focus by Weekday
         </h2>
         <p className="mt-0.5 text-xs text-[var(--text-muted)]">
-          Cumulative minutes across Monday through Sunday
+          Cumulative focus across Monday through Sunday
         </p>
       </div>
 
@@ -232,7 +233,7 @@ export function WeekdayBarChart({
         <ResponsiveContainer width="100%" height="100%">
           <BarChart
             data={weekdaySeries}
-            margin={{ top: 4, right: 4, left: -20, bottom: 0 }}
+            margin={{ top: 4, right: 4, left: -12, bottom: 0 }}
           >
             <CartesianGrid
               stroke="#2c3332"
@@ -261,6 +262,7 @@ export function WeekdayBarChart({
               dataKey="focusMinutes"
               name="Focus"
               fill="#5e8c7a"
+              maxBarSize={36}
               radius={[6, 6, 0, 0]}
             />
           </BarChart>

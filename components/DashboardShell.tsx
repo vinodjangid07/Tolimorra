@@ -1,8 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import { createClient } from "@/utils/supabase/client";
+import { usePathname } from "next/navigation";
 import { useDashboardUser } from "@/components/providers/DashboardUserProvider";
 import { AuthModal } from "@/components/AuthModal";
 import { DesktopSidebar } from "@/components/shell/DesktopSidebar";
@@ -51,8 +50,6 @@ export function DashboardShell({ children }: DashboardShellProps) {
     getSidebarServerSnapshot
   );
   const [isAuthOpen, setIsAuthOpen] = useState(false);
-  const [isSigningOut, setIsSigningOut] = useState(false);
-  const router = useRouter();
   const pathname = usePathname();
 
   const toggleCollapsed = useCallback(() => {
@@ -76,17 +73,6 @@ export function DashboardShell({ children }: DashboardShellProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [toggleCollapsed]);
 
-  const handleSignOut = async () => {
-    setIsSigningOut(true);
-    try {
-      const supabase = createClient();
-      await supabase.auth.signOut();
-      router.refresh();
-    } finally {
-      setIsSigningOut(false);
-    }
-  };
-
   const userInitial = userName?.[0]?.toUpperCase() ?? "U";
 
   return (
@@ -97,10 +83,8 @@ export function DashboardShell({ children }: DashboardShellProps) {
           isCollapsed={isCollapsed}
           userName={userName}
           userInitial={userInitial}
-          isSigningOut={isSigningOut}
           onToggleCollapsed={toggleCollapsed}
           onOpenAuth={() => setIsAuthOpen(true)}
-          onSignOut={() => void handleSignOut()}
         />
 
         <div className="flex min-w-0 flex-1 flex-col">
@@ -113,9 +97,7 @@ export function DashboardShell({ children }: DashboardShellProps) {
           pathname={pathname}
           userName={userName}
           userInitial={userInitial}
-          isSigningOut={isSigningOut}
           onOpenAuth={() => setIsAuthOpen(true)}
-          onSignOut={() => void handleSignOut()}
         />
       </div>
 

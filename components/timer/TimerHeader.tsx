@@ -3,34 +3,20 @@
 import { RefreshCw } from "lucide-react";
 import type { SyncState } from "@/types/study";
 
-const DAY_START_OPTIONS = [
-  { value: 0, label: "12:00 AM" },
-  { value: 1, label: "1:00 AM" },
-  { value: 2, label: "2:00 AM" },
-  { value: 3, label: "3:00 AM" },
-  { value: 4, label: "4:00 AM" },
-  { value: 5, label: "5:00 AM" },
-  { value: 6, label: "6:00 AM" },
-];
-
 interface TimerHeaderProps {
   isAuthenticated: boolean;
   syncState: SyncState;
   pendingCount: number;
-  dayStartHour: number;
   onOpenInspector: () => void;
   onTriggerSync: () => void;
-  onDayStartChange: (hour: number) => void;
 }
 
 export function TimerHeader({
   isAuthenticated,
   syncState,
   pendingCount,
-  dayStartHour,
   onOpenInspector,
   onTriggerSync,
-  onDayStartChange,
 }: TimerHeaderProps) {
   const syncStatusLabel = (() => {
     switch (syncState) {
@@ -88,26 +74,6 @@ export function TimerHeader({
               />
             </button>
           )}
-        </div>
-
-        <div className="flex h-9 items-center gap-2 rounded-xl bg-[var(--bg-surface)] px-3.5">
-          <label htmlFor="day-start-select">Day rollover</label>
-          <select
-            id="day-start-select"
-            value={dayStartHour}
-            onChange={(e) => onDayStartChange(Number(e.target.value))}
-            className="cursor-pointer bg-transparent text-xs font-medium text-[var(--text-primary)] focus:outline-none"
-          >
-            {DAY_START_OPTIONS.map((opt) => (
-              <option
-                key={opt.value}
-                value={opt.value}
-                className="bg-[var(--bg-surface)]"
-              >
-                {opt.label}
-              </option>
-            ))}
-          </select>
         </div>
       </div>
     </div>

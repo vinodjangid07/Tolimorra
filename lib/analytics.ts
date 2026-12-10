@@ -77,10 +77,10 @@ function formatShortDay(dateKey: string): string {
 }
 
 function formatHourLabel(hour: number): string {
-  if (hour === 0) return "12a";
-  if (hour < 12) return `${hour}a`;
-  if (hour === 12) return "12p";
-  return `${hour - 12}p`;
+  if (hour === 0) return "12 AM";
+  if (hour < 12) return `${hour} AM`;
+  if (hour === 12) return "12 PM";
+  return `${hour - 12} PM`;
 }
 
 export function extractPresentIntervals(sessions: Pick<StudySession, "startTime" | "focusDurationMs" | "segments">[]): TimeInterval[] {

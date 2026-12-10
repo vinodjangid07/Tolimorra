@@ -213,14 +213,19 @@ export function TimerCard({
       {!isZenMode && circleBar}
 
       {/* Center Readout & Preview */}
-      <div className="my-12 flex flex-col items-center gap-7 sm:my-14">
+      <div className="my-8 flex flex-col items-center gap-7 sm:my-10">
         <div className="text-center">
           <p className="text-xs font-medium tracking-wide text-[var(--text-muted)]">
-            {state === "idle"
-              ? "Ready when you are · Press Space to start"
-              : state === "paused"
-              ? "Session paused"
-              : "Active focus"}
+            {state === "idle" ? (
+              <>
+                Ready when you are
+                <span className="hidden sm:inline"> · Press Space to start</span>
+              </>
+            ) : state === "paused" ? (
+              "Session paused"
+            ) : (
+              "Active focus"
+            )}
           </p>
           <div
             className={`mt-3 font-mono font-light tracking-tight text-[var(--text-primary)] tabular-nums ${
@@ -275,7 +280,7 @@ export function TimerCard({
               onChange={(e) => actions.onChangeLabel(e.target.value)}
               placeholder="Session objective (optional)"
               maxLength={60}
-              className="w-full rounded-xl bg-[var(--bg-canvas)] px-4 py-3 text-center text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/60 focus:outline-2 focus:outline-[var(--accent-primary)]"
+              className="w-full rounded-xl bg-[var(--bg-surface-elevated)]/75 px-4 py-3 text-center text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/60 focus:bg-[var(--bg-surface-elevated)] focus:outline-2 focus:outline-[var(--accent-primary)]"
             />
           </div>
         )}

@@ -10,31 +10,19 @@ interface FriendOption {
 interface AnalyticsHeaderProps {
   scopeKey: string;
   rangeDays: 7 | 30 | null;
-  dayStartHour: number;
   circles: Circle[];
   friends: FriendOption[];
   onChangeScope: (next: string) => void;
   onChangeRange: (next: 7 | 30 | null) => void;
-  onChangeDayStartHour: (hour: number) => void;
 }
-
-const DAY_START_OPTIONS = [
-  { label: "12 AM", value: 0 },
-  { label: "2 AM", value: 2 },
-  { label: "4 AM", value: 4 },
-  { label: "5 AM", value: 5 },
-  { label: "6 AM", value: 6 },
-];
 
 export function AnalyticsHeader({
   scopeKey,
   rangeDays,
-  dayStartHour,
   circles,
   friends,
   onChangeScope,
   onChangeRange,
-  onChangeDayStartHour,
 }: AnalyticsHeaderProps) {
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
@@ -90,31 +78,6 @@ export function AnalyticsHeader({
                 ))}
               </optgroup>
             )}
-          </select>
-        </div>
-
-        <div className="flex h-9 items-center gap-2 rounded-xl bg-[var(--bg-surface)] px-3.5">
-          <label
-            htmlFor="analytics-day-start"
-            className="text-[var(--text-muted)]"
-          >
-            Day starts
-          </label>
-          <select
-            id="analytics-day-start"
-            value={dayStartHour}
-            onChange={(e) => onChangeDayStartHour(Number(e.target.value))}
-            className="cursor-pointer bg-transparent font-medium text-[var(--text-primary)] focus:outline-none"
-          >
-            {DAY_START_OPTIONS.map((opt) => (
-              <option
-                key={opt.value}
-                value={opt.value}
-                className="bg-[var(--bg-surface)]"
-              >
-                {opt.label}
-              </option>
-            ))}
           </select>
         </div>
 

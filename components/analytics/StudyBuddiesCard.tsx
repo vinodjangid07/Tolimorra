@@ -17,7 +17,7 @@ export function StudyBuddiesCard({
       aria-label="Study Buddies Leaderboard"
       className="flex flex-col rounded-3xl bg-[var(--bg-surface)] p-6 sm:p-7 lg:col-span-6"
     >
-      <div className="flex items-baseline justify-between">
+      <div className="flex items-baseline justify-between pb-4">
         <div>
           <h2 className="text-sm font-semibold text-[var(--text-primary)]">
             Study Buddies
@@ -32,7 +32,7 @@ export function StudyBuddiesCard({
       </div>
 
       {buddies.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center py-12 text-center">
+        <div className="flex flex-1 flex-col items-center justify-center py-8 text-center">
           <p className="text-sm text-[var(--text-primary)]">
             No shared Together Time yet
           </p>
@@ -42,11 +42,11 @@ export function StudyBuddiesCard({
           </p>
         </div>
       ) : (
-        <ul className="mt-5 space-y-2.5">
+        <ul className="divide-y divide-[var(--bg-canvas)]">
           {buddies.map((buddy, idx) => (
             <li
               key={buddy.userId}
-              className="flex items-center justify-between rounded-2xl bg-[var(--bg-canvas)] px-4 py-3"
+              className="flex items-center justify-between py-3.5 transition-colors hover:bg-[var(--bg-surface-elevated)]/35"
             >
               <div className="flex items-center gap-3">
                 <span className="font-mono text-xs text-[var(--text-muted)]">

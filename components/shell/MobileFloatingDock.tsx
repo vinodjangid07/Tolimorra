@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { LogOut, User as UserIcon } from "lucide-react";
+import { User as UserIcon } from "lucide-react";
 import {
   DASHBOARD_NAV_ITEMS,
   isNavItemActive,
@@ -11,19 +11,17 @@ interface MobileFloatingDockProps {
   pathname: string;
   userName: string | null;
   userInitial: string;
-  isSigningOut: boolean;
   onOpenAuth: () => void;
-  onSignOut: () => void;
 }
 
 export function MobileFloatingDock({
   pathname,
   userName,
   userInitial,
-  isSigningOut,
   onOpenAuth,
-  onSignOut,
 }: MobileFloatingDockProps) {
+  const isProfileActive = pathname.startsWith("/dashboard/profile");
+
   return (
     <nav
       aria-label="Mobile navigation"
@@ -60,22 +58,19 @@ export function MobileFloatingDock({
       })}
 
       {userName ? (
-        <button
-          type="button"
-          onClick={onSignOut}
-          disabled={isSigningOut}
-          title={`Signed in as ${userName} — tap to sign out`}
-          aria-label="Sign out"
-          className="flex flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)] disabled:opacity-50"
+        <Link
+          href="/dashboard/profile"
+          className={`flex flex-1 flex-col items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-medium transition-colors ${
+            isProfileActive
+              ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
+              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          }`}
         >
           <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[var(--accent-primary)]/25 text-[9px] font-semibold text-[var(--accent-hover)]">
             {userInitial}
           </span>
-          <span className="inline-flex items-center gap-1">
-            <span>Sign out</span>
-            <LogOut className="h-2.5 w-2.5" />
-          </span>
-        </button>
+          <span>Profile</span>
+        </Link>
       ) : (
         <button
           type="button"

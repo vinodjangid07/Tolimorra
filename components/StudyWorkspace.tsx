@@ -6,11 +6,9 @@ import {
   deleteSession,
   getAllSessions,
   getPreferences,
-  savePreferences,
   updateSession,
 } from "@/lib/db";
 import { fetchMyCircles } from "@/lib/circles";
-import { pushDayStartPreference } from "@/lib/sync";
 import { useStudyTimer } from "@/hooks/useStudyTimer";
 import { usePresenceDetector } from "@/hooks/usePresenceDetector";
 import { useCloudSync } from "@/hooks/useCloudSync";
@@ -42,7 +40,6 @@ export function StudyWorkspace() {
   const [sessions, setSessions] = useState<StudySession[]>([]);
   const [circles, setCircles] = useState<Circle[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
-  const [dayStartHour, setDayStartHour] = useState<number>(0);
   const [todayStartMs, setTodayStartMs] = useState<number>(0);
 
   const [useCamera, setUseCamera] = useState(false);
@@ -57,7 +54,6 @@ export function StudyWorkspace() {
       getPreferences(),
     ]);
     setSessions(all);
-    setDayStartHour(prefs.dayStartHour);
     setTodayStartMs(getStudyDayBoundary(Date.now(), prefs.dayStartHour));
   }, []);
 
@@ -76,7 +72,6 @@ export function StudyWorkspace() {
         ]);
         if (!active) return;
         setSessions(loadedSessions);
-        setDayStartHour(prefs.dayStartHour);
         setTodayStartMs(getStudyDayBoundary(Date.now(), prefs.dayStartHour));
       } finally {
         if (active) setIsLoaded(true);
@@ -308,15 +303,6 @@ export function StudyWorkspace() {
     if (!ok) setUseCamera(false);
   };
 
-  const handleDayStartChange = async (hour: number) => {
-    setDayStartHour(hour);
-    setTodayStartMs(getStudyDayBoundary(Date.now(), hour));
-    await savePreferences({ dayStartHour: hour });
-    if (user) {
-      await pushDayStartPreference(user.id, hour);
-    }
-  };
-
   const handleDelete = useCallback(
     async (id: string) => {
       await deleteSession(id);
@@ -382,15 +368,13 @@ export function StudyWorkspace() {
 
   return (
     <>
-      <div className="flex w-full flex-col gap-8 px-6 py-8 md:px-10 lg:px-12 lg:py-10">
+      <div className="flex w-full flex-col gap-8 px-4 py-6 sm:px-6 md:px-10 lg:px-12 lg:py-10">
         <TimerHeader
           isAuthenticated={Boolean(user)}
           syncState={syncState}
           pendingCount={pendingCount}
-          dayStartHour={dayStartHour}
           onOpenInspector={() => setIsInspectorOpen(true)}
           onTriggerSync={() => void triggerSync()}
-          onDayStartChange={(h) => void handleDayStartChange(h)}
         />
 
         {syncMessage && (
@@ -421,7 +405,7 @@ export function StudyWorkspace() {
           </div>
         )}
 
-        <div className="grid items-stretch gap-6 lg:grid-cols-12">
+        <div className="grid items-start gap-6 lg:grid-cols-12">
           <TimerCard
             timer={{
               state: timerState,

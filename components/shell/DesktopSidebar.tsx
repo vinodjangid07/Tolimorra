@@ -3,7 +3,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import {
-  LogOut,
   PanelLeftClose,
   PanelLeftOpen,
   User as UserIcon,
@@ -18,10 +17,8 @@ interface DesktopSidebarProps {
   isCollapsed: boolean;
   userName: string | null;
   userInitial: string;
-  isSigningOut: boolean;
   onToggleCollapsed: () => void;
   onOpenAuth: () => void;
-  onSignOut: () => void;
 }
 
 export function DesktopSidebar({
@@ -29,11 +26,11 @@ export function DesktopSidebar({
   isCollapsed,
   userName,
   userInitial,
-  isSigningOut,
   onToggleCollapsed,
   onOpenAuth,
-  onSignOut,
 }: DesktopSidebarProps) {
+  const isProfileActive = pathname.startsWith("/dashboard/profile");
+
   return (
     <aside
       aria-label="Workspace navigation"
@@ -112,20 +109,26 @@ export function DesktopSidebar({
                 key={item.label}
                 href={item.href}
                 title={isCollapsed ? item.label : undefined}
-                className={`group flex w-full items-center rounded-xl py-2.5 text-sm font-medium transition-colors ${
+                className={`relative group flex w-full items-center rounded-xl py-2.5 text-sm font-medium transition-colors ${
                   isCollapsed
                     ? "justify-center px-0"
                     : "justify-between px-3"
                 } ${
                   active
                     ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
-                    : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)]"
+                    : "text-[var(--text-muted)] hover:bg-[var(--bg-surface-elevated)]/60 hover:text-[var(--text-primary)]"
                 }`}
               >
+                {active && !isCollapsed && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-[var(--accent-primary)]"
+                  />
+                )}
                 <span className="flex items-center gap-3 overflow-hidden">
                   <Icon
                     className={`h-4 w-4 shrink-0 ${
-                      active ? "text-[var(--accent-primary)]" : "text-current"
+                      active ? "text-[var(--accent-hover)]" : "text-current"
                     }`}
                   />
                   {!isCollapsed && (
@@ -140,45 +143,45 @@ export function DesktopSidebar({
 
       <div className="p-3">
         {userName ? (
-          <div
-            className={`flex items-center rounded-2xl bg-[var(--bg-canvas)] ${
+          <Link
+            href="/dashboard/profile"
+            title={isCollapsed ? `${userName} (Profile)` : "Profile & Preferences"}
+            className={`relative flex items-center rounded-xl transition-colors ${
+              isProfileActive
+                ? "bg-[var(--bg-surface-elevated)] text-[var(--text-primary)]"
+                : "text-[var(--text-primary)] hover:bg-[var(--bg-surface-elevated)]/60"
+            } ${
               isCollapsed
                 ? "justify-center p-2"
-                : "justify-between gap-2 px-3 py-2.5"
+                : "gap-2.5 px-3 py-2.5"
             }`}
           >
-            <div className="flex min-w-0 items-center gap-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)]/20 text-xs font-semibold text-[var(--accent-hover)]">
-                {userInitial}
-              </span>
-              {!isCollapsed && (
-                <span
-                  title={userName}
-                  className="truncate text-xs font-medium text-[var(--text-primary)]"
-                >
+            {isProfileActive && !isCollapsed && (
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-1/2 h-4 w-0.5 -translate-y-1/2 rounded-full bg-[var(--accent-primary)]"
+              />
+            )}
+            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)]/20 text-xs font-semibold text-[var(--accent-hover)]">
+              {userInitial}
+            </span>
+            {!isCollapsed && (
+              <div className="min-w-0">
+                <span className="block truncate text-xs font-medium text-[var(--text-primary)]">
                   {userName}
                 </span>
-              )}
-            </div>
-            {!isCollapsed && (
-              <button
-                type="button"
-                onClick={onSignOut}
-                disabled={isSigningOut}
-                aria-label="Sign out"
-                title="Sign out"
-                className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)] disabled:opacity-50"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </button>
+                <span className="block text-[11px] text-[var(--text-muted)]">
+                  Profile &amp; settings
+                </span>
+              </div>
             )}
-          </div>
+          </Link>
         ) : (
           <button
             type="button"
             onClick={onOpenAuth}
             title={isCollapsed ? "Sign in to sync" : undefined}
-            className={`group flex w-full items-center rounded-2xl bg-[var(--bg-canvas)] text-left transition-colors hover:bg-[var(--bg-surface-elevated)] ${
+            className={`group flex w-full items-center rounded-xl text-left transition-colors hover:bg-[var(--bg-surface-elevated)]/60 ${
               isCollapsed ? "justify-center p-2" : "gap-3 px-3 py-2.5"
             }`}
           >

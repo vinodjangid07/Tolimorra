@@ -2,9 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import dynamic from "next/dynamic";
-import { getAllSessions, getPreferences, savePreferences } from "@/lib/db";
+import { getAllSessions, getPreferences } from "@/lib/db";
 import { fetchMyCircles } from "@/lib/circles";
-import { pushDayStartPreference } from "@/lib/sync";
 import {
   computeAnalytics,
   fetchCircleBuddySessions,
@@ -128,18 +127,6 @@ export function AnalyticsDashboard() {
     scope = { type: "friend", friendId: scopeKey.slice(7) };
   }
 
-  const handleChangeDayStartHour = useCallback(
-    (nextHour: number) => {
-      setDayStartHour(nextHour);
-      void savePreferences({ dayStartHour: nextHour }).then(() => {
-        if (userId) {
-          void pushDayStartPreference(userId, nextHour);
-        }
-      });
-    },
-    [userId]
-  );
-
   const analytics =
     isLoaded && nowMs > 0
       ? computeAnalytics({
@@ -154,16 +141,14 @@ export function AnalyticsDashboard() {
       : null;
 
   return (
-    <div className="flex w-full flex-col gap-8 px-6 py-8 md:px-10 lg:px-12 lg:py-10">
+    <div className="flex w-full flex-col gap-8 px-4 py-6 sm:px-6 md:px-10 lg:px-12 lg:py-10">
       <AnalyticsHeader
         scopeKey={scopeKey}
         rangeDays={rangeDays}
-        dayStartHour={dayStartHour}
         circles={visibleCircles}
         friends={friends}
         onChangeScope={setScopeKey}
         onChangeRange={setRangeDays}
-        onChangeDayStartHour={handleChangeDayStartHour}
       />
 
       {!analytics ? (
