@@ -1,17 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { createRenderer } from "./renderer";
 
 interface HeroBlackHoleProps {
   interactionRef: React.RefObject<HTMLElement | null>;
+  onStageReady?: () => void;
 }
 
-export function HeroBlackHole({ interactionRef }: HeroBlackHoleProps) {
+export function HeroBlackHole({
+  interactionRef,
+  onStageReady,
+}: HeroBlackHoleProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const onStageReadyRef = useRef(onStageReady);
   const [webGpuReady, setWebGpuReady] = useState(false);
-  const [showFallback, setShowFallback] = useState(false);
+  const [useAmbientFallback, setUseAmbientFallback] = useState(false);
+
+  useEffect(() => {
+    onStageReadyRef.current = onStageReady;
+  }, [onStageReady]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -23,18 +31,25 @@ export function HeroBlackHole({ interactionRef }: HeroBlackHoleProps) {
     const hasWebGpu = typeof navigator !== "undefined" && "gpu" in navigator;
 
     if (prefersReducedMotion || !hasWebGpu) {
-      const id = window.requestAnimationFrame(() => setShowFallback(true));
+      const id = window.requestAnimationFrame(() => {
+        setUseAmbientFallback(true);
+        onStageReadyRef.current?.();
+      });
       return () => window.cancelAnimationFrame(id);
     }
 
     const renderer = createRenderer({
       canvas,
       interactionTarget: interactionRef.current,
-      onReady: () => setWebGpuReady(true),
+      onReady: () => {
+        setWebGpuReady(true);
+        onStageReadyRef.current?.();
+      },
     });
 
     void renderer.ready.catch(() => {
-      setShowFallback(true);
+      setUseAmbientFallback(true);
+      onStageReadyRef.current?.();
     });
 
     return () => {
@@ -47,21 +62,18 @@ export function HeroBlackHole({ interactionRef }: HeroBlackHoleProps) {
       aria-hidden="true"
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#020303]"
     >
-      {showFallback ? (
-        <div className="flex h-full w-full items-center justify-center lg:justify-end lg:pr-[10%]">
-          <Image
-            src="/logo.webp"
-            alt=""
-            width={520}
-            height={520}
-            priority
-            className="h-auto w-[65%] max-w-[440px] select-none object-contain opacity-90"
-          />
-        </div>
+      {useAmbientFallback ? (
+        <div
+          className="h-full w-full"
+          style={{
+            background:
+              "radial-gradient(ellipse 46% 32% at 62% 52%, rgba(94, 140, 122, 0.16), rgba(94, 140, 122, 0.04) 45%, transparent 72%)",
+          }}
+        />
       ) : (
         <canvas
           ref={canvasRef}
-          className={`block h-full w-full transition-opacity duration-700 ${
+          className={`block h-full w-full transition-opacity duration-500 ${
             webGpuReady ? "opacity-100" : "opacity-0"
           }`}
         />

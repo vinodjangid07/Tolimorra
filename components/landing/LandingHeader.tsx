@@ -56,7 +56,8 @@ export function LandingHeader({
           {isAuthenticated ? (
             <Link
               href="/dashboard"
-              className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-full bg-[var(--bg-surface)] pr-3.5 pl-1.5 text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)] sm:h-10 sm:gap-2.5 sm:pr-4 sm:pl-2 sm:text-sm"
+              aria-label={`${userDisplayName}: Open Dashboard`}
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full bg-[var(--bg-surface)] text-xs font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--bg-surface-elevated)] sm:h-10 sm:w-auto sm:gap-2.5 sm:pr-4 sm:pl-2 sm:text-sm"
             >
               <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--accent-primary)]/25 text-xs font-semibold text-[var(--accent-hover)]">
                 {userInitial}

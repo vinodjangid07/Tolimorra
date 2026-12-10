@@ -9,6 +9,7 @@ import Lenis from "lenis";
 import { createClient } from "@/utils/supabase/client";
 import { AuthModal } from "@/components/AuthModal";
 import { LandingHeader } from "@/components/landing/LandingHeader";
+import { LandingPreloader } from "@/components/landing/LandingPreloader";
 import { HeroBlackHole } from "@/components/landing/black-hole/HeroBlackHole";
 import { ProductShowcaseSection } from "@/components/landing/ProductShowcaseSection";
 import { PrivacySection } from "@/components/landing/PrivacySection";
@@ -22,6 +23,7 @@ export function LandingExperience() {
 
   const [user, setUser] = useState<User | null>(null);
   const [isAuthOpen, setIsAuthOpen] = useState(false);
+  const [isStageReady, setIsStageReady] = useState(false);
 
   useEffect(() => {
     const supabase = createClient();
@@ -160,6 +162,7 @@ export function LandingExperience() {
 
   return (
     <>
+      <LandingPreloader ready={isStageReady} />
       <div
         ref={rootRef}
         className="min-h-screen w-full bg-[var(--bg-canvas)] text-[var(--text-primary)]"
@@ -178,7 +181,10 @@ export function LandingExperience() {
             data-hero-section
             className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden px-4 pt-28 pb-12 sm:px-6 sm:pt-32 sm:pb-14 md:px-12 lg:px-16 xl:px-20"
           >
-            <HeroBlackHole interactionRef={heroSectionRef} />
+            <HeroBlackHole
+              interactionRef={heroSectionRef}
+              onStageReady={() => setIsStageReady(true)}
+            />
 
             <div className="relative z-10 max-w-4xl pt-2 lg:pt-8">
               <h1

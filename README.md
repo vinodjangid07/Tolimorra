@@ -1,36 +1,44 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<p align="center">
+  <img src="./public/logo.webp" width="64" height="64" alt="Tolimorra logo" />
+</p>
 
-## Getting Started
+<h1 align="center">Tolimorra</h1>
 
-First, run the development server:
+<p align="center">
+  Quiet hours, measured by presence.<br />
+  <a href="https://tolimorra.vinodjangid.site"><strong>tolimorra.vinodjangid.site</strong></a>
+</p>
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+<p align="center">
+  <img src="./public/og-image.webp" width="100%" alt="Tolimorra preview" />
+</p>
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Tolimorra is a calm, offline-first study timer built to help you track real desk hours and study alongside friends without turning on a video call.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Why it exists
 
-## Learn More
+Most study rooms either turn into distracting group video calls or timers that keep counting long after you leave your desk. Tolimorra keeps your camera private on your desk, handles storage offline first, and shares only your live study status with your circle.
 
-To learn more about Next.js, take a look at the following resources:
+## What it does
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Offline-first solo timer:** Start a session right away without an account. Records save locally in your browser and persist across reloads.
+- **Private desk presence:** Optional camera mode checks presence locally in WebAssembly using self-hosted model files. No frames are stored or uploaded, and pausing or ending a session shuts off camera access immediately.
+- **Quiet study circles:** Create or join small groups (up to 12 people) with a 6-character invite code. Friends see whether you are studying, on a break, or offline, never your video or screen.
+- **Honest analytics:** Track daily focus, simultaneous overlap time with friends, streaks, peak focus hours, and custom study-day rollover (midnight to 6 AM).
+- **Cross-device sync:** Sign in with Google or Email anytime to back up sessions and claim earlier offline work.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Under the hood
 
-## Deploy on Vercel
+Built as a fast, client-first web app with a focus on privacy and smooth rendering:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Framework:** Next.js 16 (App Router, Turbopack), React 19 with React Compiler enabled, TypeScript, Tailwind CSS v4
+- **Hero visual:** Custom 4-pass WebGPU raymarched black-hole and HDR bloom shader written in WGSL (`vgpu`), dynamically scaled and paused offscreen with `IntersectionObserver`
+- **On-device vision:** Dynamically loaded `@mediapipe/tasks-vision` (BlazeFace) running at 1 FPS with direct hardware track shutdown on pause/exit
+- **Storage & sync:** IndexedDB (`idb`) paired with Supabase Postgres, Realtime Presence, tombstone deletes, and deduplicated background sync
+- **Charts & testing:** Dynamically imported Recharts (`ssr: false`), GSAP + Lenis smooth scrolling, and Vitest unit coverage for interval overlap math and offline sync
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+---
+
+Built by [Vinod Jangid](https://github.com/vinodjangid07).

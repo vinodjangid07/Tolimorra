@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { X, Mail, CheckCircle2, Loader2, ShieldCheck } from "lucide-react";
+import { createPortal } from "react-dom";
+import { X, Mail, CheckCircle2, Loader2 } from "lucide-react";
 import { createClient } from "@/utils/supabase/client";
 
 interface AuthModalProps {
@@ -25,14 +26,21 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
 
   useEffect(() => {
     if (!isOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") resetAndClose();
+      if (e.key === "Escape") {
+        e.preventDefault();
+        resetAndClose();
+      }
     };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
+
+    window.addEventListener("keydown", handleKeyDown, { capture: true });
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown, { capture: true });
+    };
   }, [isOpen, resetAndClose]);
 
-  if (!isOpen) return null;
+  if (!isOpen || typeof document === "undefined") return null;
 
   const handleGoogleSignIn = async () => {
     setErrorMessage(null);
@@ -81,68 +89,78 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
     }
   };
 
-  return (
+  return createPortal(
     <div
-      onClick={resetAndClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 backdrop-blur-xs p-4"
+      onPointerDown={(e) => {
+        if (e.target === e.currentTarget) {
+          resetAndClose();
+        }
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md rounded-2xl border border-ash bg-basalt p-6 shadow-2xl"
-      >
+      <div className="relative w-full max-w-md rounded-3xl bg-[var(--bg-surface)] p-7 shadow-2xl shadow-black/70 sm:p-8">
         <button
           type="button"
           onClick={resetAndClose}
-          className="absolute right-4 top-4 rounded-lg p-1.5 text-stone transition-colors hover:bg-ash/50 hover:text-chalk"
+          className="absolute top-5 right-5 flex h-8 w-8 items-center justify-center rounded-xl text-[var(--text-muted)] transition-colors hover:bg-[var(--bg-surface-elevated)] hover:text-[var(--text-primary)]"
           aria-label="Close sign in dialog"
         >
           <X className="h-4 w-4" />
         </button>
 
-        <div className="mb-6">
-          <h2 id="auth-modal-title" className="text-lg font-semibold text-chalk">
-            Sync your Star Hours
+        <div className="mb-7 pr-8">
+          <h2
+            id="auth-modal-title"
+            className="font-[family-name:var(--font-instrument-serif)] text-3xl tracking-tight text-[var(--text-primary)]"
+          >
+            Sign in to Tolimorra
           </h2>
-          <p className="mt-1.5 text-sm text-stone leading-relaxed">
-            Sign in to back up your local sessions across devices and join study
-            circles. Solo mode always works without an account.
+          <p className="mt-2 text-sm leading-relaxed text-[var(--text-muted)]">
+            Sync your study history across devices and unlock Study Circles.
+            Solo mode always works offline without an account.
           </p>
         </div>
 
         {errorMessage && (
-          <div className="mb-4 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
+          <div
+            role="alert"
+            className="mb-5 rounded-2xl bg-[var(--bg-surface-elevated)] px-4 py-3 text-xs text-amber-200"
+          >
             {errorMessage}
           </div>
         )}
 
         {emailSent ? (
-          <div className="rounded-xl border border-sage/30 bg-sage/10 p-5 text-center">
-            <CheckCircle2 className="mx-auto h-8 w-8 text-seafoam" />
-            <h3 className="mt-3 text-sm font-medium text-chalk">
+          <div className="rounded-2xl bg-[var(--bg-surface-elevated)] p-6 text-center">
+            <CheckCircle2 className="mx-auto h-8 w-8 text-[var(--accent-hover)]" />
+            <h3 className="mt-3 text-base font-semibold text-[var(--text-primary)]">
               Check your inbox
             </h3>
-            <p className="mt-1 text-xs text-stone">
+            <p className="mt-1.5 text-sm text-[var(--text-muted)]">
               We sent a sign-in link to{" "}
-              <span className="font-medium text-chalk">{email}</span>.
+              <span className="font-medium text-[var(--text-primary)]">
+                {email}
+              </span>
+              .
             </p>
             <button
               type="button"
               onClick={resetAndClose}
-              className="mt-4 w-full rounded-xl bg-ash px-4 py-2 text-xs font-medium text-chalk transition-colors hover:bg-ash/80"
+              className="mt-5 w-full rounded-xl bg-[var(--accent-primary)] px-4 py-2.5 text-sm font-semibold text-[var(--bg-canvas)] transition-colors hover:bg-[var(--accent-hover)]"
             >
               Done
             </button>
           </div>
         ) : (
-          <div className="space-y-4">
+          <div className="space-y-5">
             <button
               type="button"
               onClick={handleGoogleSignIn}
               disabled={isLoadingGoogle || isLoadingEmail}
-              className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-sage px-4 py-2.5 text-sm font-medium text-obsidian transition-colors hover:bg-seafoam disabled:opacity-60"
+              className="flex h-11 w-full items-center justify-center gap-2.5 rounded-xl bg-[var(--accent-primary)] px-4 text-sm font-semibold text-[var(--bg-canvas)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
               {isLoadingGoogle ? (
                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -166,13 +184,13 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
                   />
                 </svg>
               )}
-              Continue with Google
+              <span>Continue with Google</span>
             </button>
 
-            <div className="relative flex items-center py-1">
-              <div className="grow border-t border-ash" />
-              <span className="mx-3 shrink text-xs text-stone">or</span>
-              <div className="grow border-t border-ash" />
+            <div className="flex items-center gap-3 text-xs text-[var(--text-muted)]">
+              <span className="h-px flex-1 bg-[var(--bg-canvas)]" />
+              <span>or with email</span>
+              <span className="h-px flex-1 bg-[var(--bg-canvas)]" />
             </div>
 
             <form onSubmit={handleEmailSignIn} className="space-y-3">
@@ -187,30 +205,30 @@ export function AuthModal({ isOpen, onClose }: AuthModalProps) {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  className="w-full rounded-xl border border-ash bg-obsidian px-3.5 py-2.5 text-sm text-chalk placeholder:text-stone/60 focus:border-sage focus:outline-none"
+                  className="h-11 w-full rounded-xl bg-[var(--bg-surface-elevated)]/80 px-4 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]/60 focus:bg-[var(--bg-surface-elevated)] focus:outline-2 focus:outline-[var(--accent-primary)]"
                 />
               </div>
               <button
                 type="submit"
                 disabled={isLoadingEmail || isLoadingGoogle}
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-ash bg-obsidian px-4 py-2.5 text-sm font-medium text-chalk transition-colors hover:border-sage/60 hover:bg-ash/40 disabled:opacity-60"
+                className="flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[var(--bg-surface-elevated)] px-4 text-sm font-medium text-[var(--text-primary)] transition-colors hover:bg-[var(--text-primary)] hover:text-[var(--bg-canvas)] disabled:opacity-60"
               >
                 {isLoadingEmail ? (
-                  <Loader2 className="h-4 w-4 animate-spin text-sage" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Mail className="h-4 w-4 text-sage" />
+                  <Mail className="h-4 w-4" />
                 )}
-                Send Magic Link
+                <span>Send Magic Link</span>
               </button>
             </form>
           </div>
         )}
 
-        <div className="mt-5 flex items-center gap-2 border-t border-ash pt-4 text-xs text-stone">
-          <ShieldCheck className="h-4 w-4 shrink-0 text-sage" />
-          <span>Only timestamps and presence segments sync. Video never leaves your device.</span>
-        </div>
+        <p className="mt-6 text-center text-xs text-[var(--text-muted)]">
+          Only study timestamps sync. Camera video never leaves your browser.
+        </p>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

@@ -1,0 +1,34 @@
+import type { MetadataRoute } from "next";
+
+const BASE_URL = "https://tolimorra.vinodjangid.site";
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  const lastModified = new Date("2026-12-10");
+
+  return [
+    {
+      url: BASE_URL,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 1,
+    },
+    {
+      url: `${BASE_URL}/dashboard`,
+      lastModified,
+      changeFrequency: "weekly",
+      priority: 0.9,
+    },
+    {
+      url: `${BASE_URL}/privacy`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
+      url: `${BASE_URL}/terms`,
+      lastModified,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+  ];
+}

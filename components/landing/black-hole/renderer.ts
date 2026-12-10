@@ -180,10 +180,11 @@ export function createRenderer(options: RendererOptions) {
         params: { pointer: input.update(gpuClock.time), time: gpuClock.time },
       });
       renderChain(currentFrame, effects, targets, canvasSurface);
-      renderedFirstFrame = true;
+      if (!renderedFirstFrame) {
+        renderedFirstFrame = true;
+        options.onReady?.();
+      }
     });
-
-    options.onReady?.();
   };
 
   function fail(error: unknown): never {
