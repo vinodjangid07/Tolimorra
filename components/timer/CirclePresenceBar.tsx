@@ -21,7 +21,7 @@ export function CirclePresenceBar({
   onSelectCircle,
 }: CirclePresenceBarProps) {
   return (
-    <div className="mt-5 rounded-2xl bg-[var(--bg-canvas)] p-4">
+    <div className="mt-5 shrink-0 border-y border-[var(--border-muted)]/55 py-4">
       {!isAuthenticated ? (
         <p className="text-center text-xs text-[var(--text-muted)]">
           Sign in from the sidebar to study in shared Circles with friends.
@@ -33,7 +33,7 @@ export function CirclePresenceBar({
           </span>
           <Link
             href="/dashboard/circles"
-            className="rounded-lg bg-[var(--accent-primary)] px-3 py-1.5 font-semibold text-[var(--bg-canvas)] hover:bg-[var(--accent-hover)]"
+            className="rounded-xl bg-[var(--accent-primary)] px-3.5 py-1.5 font-semibold text-[var(--bg-canvas)] transition-colors hover:bg-[var(--accent-hover)]"
           >
             Create or Join Circle
           </Link>
@@ -55,7 +55,7 @@ export function CirclePresenceBar({
                 const selected = circles.find((c) => c.id === e.target.value);
                 onSelectCircle(selected?.id ?? null, selected?.name ?? null);
               }}
-              className="cursor-pointer rounded-lg bg-[var(--bg-surface)] px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
+              className="cursor-pointer rounded-xl bg-[var(--bg-surface-elevated)]/80 px-3 py-1.5 text-xs font-medium text-[var(--text-primary)] ring-1 ring-white/[0.05] transition-colors hover:bg-[var(--bg-surface-elevated)] focus:ring-2 focus:ring-[var(--accent-primary)] focus:outline-none disabled:cursor-not-allowed disabled:opacity-60"
             >
               {circles.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -66,32 +66,35 @@ export function CirclePresenceBar({
           </div>
 
           {membersWithPresence.length > 0 && (
-            <div className="flex flex-wrap gap-2">
-              {membersWithPresence.map((member) => (
-                <div
-                  key={member.userId}
-                  className="inline-flex items-center gap-2 rounded-xl bg-[var(--bg-surface)] px-3 py-1.5 text-xs"
-                >
-                  <span className="font-medium text-[var(--text-primary)]">
-                    {member.displayName}
-                  </span>
-                  <span
-                    className={
-                      member.liveStatus === "studying"
-                        ? "text-[var(--accent-hover)]"
-                        : member.liveStatus === "on_break"
-                        ? "text-amber-300"
-                        : "text-[var(--text-muted)]/60"
-                    }
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+              {membersWithPresence.map((member) => {
+                const statusClass =
+                  member.liveStatus === "studying"
+                    ? "text-[var(--accent-hover)]"
+                    : member.liveStatus === "on_break"
+                    ? "text-amber-300"
+                    : "text-[var(--text-muted)]/70";
+
+                const statusLabel =
+                  member.liveStatus === "studying"
+                    ? "Studying"
+                    : member.liveStatus === "on_break"
+                    ? "Break"
+                    : "Offline";
+
+                return (
+                  <div
+                    key={member.userId}
+                    className="inline-flex items-center gap-1.5 text-xs"
                   >
-                    {member.liveStatus === "studying"
-                      ? "Studying"
-                      : member.liveStatus === "on_break"
-                      ? "On a break"
-                      : "Offline"}
-                  </span>
-                </div>
-              ))}
+                    <span className="font-medium text-[var(--text-primary)]">
+                      {member.displayName}
+                    </span>
+                    <span className="text-[var(--text-muted)]/40">·</span>
+                    <span className={statusClass}>{statusLabel}</span>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

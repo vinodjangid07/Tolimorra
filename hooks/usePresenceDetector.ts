@@ -154,6 +154,12 @@ export function usePresenceDetector({
     setAwayGraceSecondsLeft(null);
   }, []);
 
+  const clearErrors = useCallback(() => {
+    setCameraError(null);
+    setModelError(null);
+    setCameraStatus((prev) => (prev === "error" ? "off" : prev));
+  }, []);
+
   const startCamera = useCallback(async (): Promise<boolean> => {
     if (streamRef.current) {
       setCameraStatus("active");
@@ -339,5 +345,6 @@ export function usePresenceDetector({
     awayGraceSecondsLeft,
     startCamera,
     stopCamera,
+    clearErrors,
   };
 }

@@ -3,21 +3,18 @@ export function WorkspaceSkeleton() {
     <div
       aria-busy="true"
       aria-label="Loading focus workspace"
-      className="flex w-full flex-col gap-8 px-6 py-8 md:px-10 lg:px-12 lg:py-10"
+      className="flex w-full flex-col gap-6 px-4 py-6 sm:px-6 md:px-10 lg:h-full lg:min-h-[640px] lg:px-12 lg:py-8"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex shrink-0 items-center justify-between">
         <div className="h-7 w-40 animate-pulse rounded-xl bg-[var(--bg-surface)]" />
         <div className="h-8 w-28 animate-pulse rounded-full bg-[var(--bg-surface)]" />
       </div>
 
-      <div className="grid gap-8 lg:grid-cols-12">
-        <div className="h-[440px] animate-pulse rounded-3xl bg-[var(--bg-surface)] lg:col-span-7" />
-        <div className="flex flex-col gap-6 lg:col-span-5">
-          <div className="grid grid-cols-2 gap-4">
-            <div className="h-28 animate-pulse rounded-3xl bg-[var(--bg-surface)]" />
-            <div className="h-28 animate-pulse rounded-3xl bg-[var(--bg-surface)]" />
-          </div>
-          <div className="h-[304px] animate-pulse rounded-3xl bg-[var(--bg-surface)]" />
+      <div className="grid items-stretch gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)]">
+        <div className="min-h-[440px] animate-pulse rounded-3xl bg-[var(--bg-surface)] lg:col-span-7 lg:h-full" />
+        <div className="flex min-h-0 flex-col gap-5 lg:col-span-5 lg:h-full">
+          <div className="h-32 shrink-0 animate-pulse rounded-3xl bg-[var(--bg-surface)]" />
+          <div className="min-h-[300px] flex-1 animate-pulse rounded-3xl bg-[var(--bg-surface)]" />
         </div>
       </div>
     </div>

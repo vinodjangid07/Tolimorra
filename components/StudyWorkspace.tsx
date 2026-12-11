@@ -177,6 +177,7 @@ export function StudyWorkspace() {
     awayGraceSecondsLeft,
     startCamera,
     stopCamera,
+    clearErrors: clearCameraErrors,
   } = usePresenceDetector({
     isDetecting: timerState === "running",
     currentPresenceStatus: presenceStatus,
@@ -225,9 +226,10 @@ export function StudyWorkspace() {
   const finalizeSave = useCallback(async () => {
     setConfirmShortSession(false);
     stopCamera();
+    clearCameraErrors();
     setUseCamera(false);
     await endSession();
-  }, [endSession, stopCamera]);
+  }, [clearCameraErrors, endSession, stopCamera]);
 
   const handleRequestEnd = useCallback(async () => {
     if (totals.sessionDurationMs < MIN_SAVE_DURATION_MS) {
@@ -244,9 +246,10 @@ export function StudyWorkspace() {
   const handleDiscard = useCallback(() => {
     setConfirmShortSession(false);
     stopCamera();
+    clearCameraErrors();
     setUseCamera(false);
     discardSession();
-  }, [discardSession, stopCamera]);
+  }, [clearCameraErrors, discardSession, stopCamera]);
 
   // Space: start/pause/resume, Z: Zen Mode
   useEffect(() => {
@@ -286,15 +289,20 @@ export function StudyWorkspace() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [handlePause, handleResume, handleStart, isZenMode, timerState]);
 
+  const handleTurnOffCamera = useCallback(() => {
+    stopCamera();
+    clearCameraErrors();
+    setUseCamera(false);
+  }, [clearCameraErrors, stopCamera]);
+
   const handleToggleCameraMode = async () => {
-    const next = !useCamera;
-    setUseCamera(next);
-    if (next) {
-      const ok = await startCamera();
-      if (!ok) setUseCamera(false);
-    } else {
-      stopCamera();
+    if (useCamera) {
+      handleTurnOffCamera();
+      return;
     }
+    setUseCamera(true);
+    const ok = await startCamera();
+    if (!ok) setUseCamera(false);
   };
 
   const handleRetryCamera = async () => {
@@ -302,6 +310,24 @@ export function StudyWorkspace() {
     const ok = await startCamera();
     if (!ok) setUseCamera(false);
   };
+
+  const handleTogglePresence = useCallback(() => {
+    if (
+      useCamera ||
+      cameraStatus === "active" ||
+      cameraStatus === "initializing"
+    ) {
+      return;
+    }
+    setPresenceStatus(presenceStatus === "present" ? "away" : "present");
+  }, [cameraStatus, presenceStatus, setPresenceStatus, useCamera]);
+
+  const isCameraPanelVisible =
+    useCamera ||
+    cameraStatus === "initializing" ||
+    cameraStatus === "active" ||
+    cameraStatus === "error" ||
+    Boolean(cameraError || modelError);
 
   const handleDelete = useCallback(
     async (id: string) => {
@@ -368,7 +394,7 @@ export function StudyWorkspace() {
 
   return (
     <>
-      <div className="flex w-full flex-col gap-8 px-4 py-6 sm:px-6 md:px-10 lg:px-12 lg:py-10">
+      <div className="flex w-full flex-col gap-6 px-4 py-6 sm:px-6 md:px-10 lg:h-full lg:min-h-[640px] lg:px-12 lg:py-8">
         <TimerHeader
           isAuthenticated={Boolean(user)}
           syncState={syncState}
@@ -405,7 +431,7 @@ export function StudyWorkspace() {
           </div>
         )}
 
-        <div className="grid items-start gap-6 lg:grid-cols-12">
+        <div className="grid items-stretch gap-6 lg:min-h-0 lg:flex-1 lg:grid-cols-12 lg:grid-rows-[minmax(0,1fr)]">
           <TimerCard
             timer={{
               state: timerState,
@@ -419,18 +445,12 @@ export function StudyWorkspace() {
             camera={{
               enabled: useCamera,
               status: cameraStatus,
-              error: cameraError,
-              modelError,
               awayGraceSecondsLeft,
             }}
             actions={{
               onSetMode: setMode,
               onToggleCamera: () => void handleToggleCameraMode(),
-              onRetryCamera: () => void handleRetryCamera(),
-              onTogglePresence: () =>
-                setPresenceStatus(
-                  presenceStatus === "present" ? "away" : "present"
-                ),
+              onTogglePresence: handleTogglePresence,
               onToggleZenMode: () => setIsZenMode((z) => !z),
               onChangeLabel: setLabel,
               onStart: () => void handleStart(),
@@ -452,37 +472,50 @@ export function StudyWorkspace() {
                 />
               ) : null
             }
-            cameraPreview={
-              useCamera ? (
-                <CameraPreview
-                  videoRef={videoRef}
-                  cameraStatus={cameraStatus}
-                  modelStatus={modelStatus}
-                  faceDetected={faceDetected}
-                  showPreview={showPreview}
-                  timerState={timerState}
-                  onTogglePreview={() => setShowPreview((p) => !p)}
-                  onTurnOff={() => {
-                    stopCamera();
-                    setUseCamera(false);
-                  }}
-                />
-              ) : null
-            }
           />
 
-          {!isZenMode && (
-            <SessionHistoryPanel
-              sessions={sessions}
-              isLoaded={isLoaded}
-              isRunning={timerState === "running"}
-              todayFocusMs={stats.todayFocusMs}
-              todayCount={stats.todayCount}
-              totalFocusMs={stats.totalFocusMs}
-              onSaveEdit={handleSaveEdit}
-              onDelete={handleDelete}
-            />
-          )}
+          <aside
+            aria-label="Desk Monitor and Activity"
+            className={
+              isZenMode
+                ? "sr-only"
+                : "flex min-h-0 flex-col gap-5 lg:col-span-5 lg:h-full"
+            }
+          >
+            {isCameraPanelVisible && (
+              <CameraPreview
+                videoRef={videoRef}
+                cameraEnabled={useCamera}
+                cameraStatus={cameraStatus}
+                modelStatus={modelStatus}
+                cameraError={cameraError}
+                modelError={modelError}
+                faceDetected={faceDetected}
+                awayGraceSecondsLeft={awayGraceSecondsLeft}
+                presenceStatus={presenceStatus}
+                showPreview={showPreview}
+                timerState={timerState}
+                onTogglePreview={() => setShowPreview((p) => !p)}
+                onTurnOff={handleTurnOffCamera}
+                onRetry={() => void handleRetryCamera()}
+                onDismissError={handleTurnOffCamera}
+              />
+            )}
+
+            {!isZenMode && (
+              <SessionHistoryPanel
+                sessions={sessions}
+                isLoaded={isLoaded}
+                isRunning={timerState === "running"}
+                isCompact={isCameraPanelVisible}
+                todayFocusMs={stats.todayFocusMs}
+                todayCount={stats.todayCount}
+                totalFocusMs={stats.totalFocusMs}
+                onSaveEdit={handleSaveEdit}
+                onDelete={handleDelete}
+              />
+            )}
+          </aside>
         </div>
       </div>
 
